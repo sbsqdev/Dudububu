@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#ffe6ee">
+<title>Toffee &amp; Puff: Hearts Apart</title>
+<style>
+  :root{
+    --bg1:#ffe6ee; --bg2:#e8e0ff; --ink:#5a3a4a; --pink:#ff7fa8; --pink2:#ffb3c9;
+    --cream:#fff8f1; --gold:#ffc83d; --shadow:0 6px 18px rgba(120,60,90,.18);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;height:100%;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));overflow:hidden;touch-action:manipulation}
+  #app{max-width:480px;margin:0 auto;height:100%;position:relative;display:flex;flex-direction:column}
+  button{font-family:inherit;cursor:pointer;border:none}
+  .btn{background:linear-gradient(180deg,#ff9cbc,#ff6f9c);color:#fff;font-weight:800;font-size:18px;
+    padding:12px 26px;border-radius:999px;box-shadow:0 4px 0 #d94f7c,var(--shadow);letter-spacing:.3px}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d94f7c}
+  .btn.gold{background:linear-gradient(180deg,#ffe08a,#ffb938);box-shadow:0 4px 0 #d18f12,var(--shadow);color:#6b4300}
+  .btn.ghost{background:#fff;color:var(--ink);box-shadow:0 4px 0 #e5c9d6}
+  .btn.small{font-size:14px;padding:8px 16px}
+  .btn:disabled{filter:grayscale(.7);opacity:.6}
+
+  /* top bar */
+  #topbar{display:flex;align-items:center;gap:8px;padding:10px 12px;z-index:5}
+  .pill{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:6px 12px;
+    font-weight:800;box-shadow:var(--shadow);font-size:15px}
+  .pill small{font-weight:700;opacity:.65;font-size:11px}
+  .pill .plus{background:var(--pink);color:#fff;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:15px;line-height:1}
+  #topbar .spacer{flex:1}
+  .iconbtn{background:#fff;border-radius:50%;width:38px;height:38px;box-shadow:var(--shadow);font-size:18px}
+
+  .screen{position:absolute;inset:0;display:none;flex-direction:column}
+  .screen.on{display:flex}
+
+  /* title */
+  #title{align-items:center;justify-content:center;text-align:center;padding:24px}
+  #title h1{font-size:40px;margin:10px 0 0;color:#ff6f9c;text-shadow:0 3px 0 #fff,0 6px 12px rgba(255,111,156,.3);line-height:1.05}
+  #title h2{margin:6px 0 24px;font-size:18px;font-weight:700;opacity:.8}
+  .duo{display:flex;gap:4px;align-items:flex-end;justify-content:center}
+  .duo .c{width:140px;animation:bob 2.4s ease-in-out infinite}
+  .duo .c:last-child{animation-delay:-1.2s}
+  .floatheart{position:absolute;font-size:22px;animation:rise 4s linear infinite;opacity:0}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-260px) scale(1.2);opacity:0}}
+
+  /* map */
+  #map{overflow-y:auto;padding:70px 16px 40px}
+  .chapter{background:rgba(255,255,255,.55);border-radius:24px;padding:14px;margin-bottom:18px;box-shadow:var(--shadow);position:relative}
+  .chapter h3{margin:0;font-size:20px}
+  .chapter p{margin:2px 0 10px;font-size:13px;opacity:.75}
+  .nodes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .node{aspect-ratio:1;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-weight:900;font-size:20px;box-shadow:0 4px 0 #e5c9d6;position:relative}
+  .node.done{background:linear-gradient(180deg,#ffd0de,#ff9cbc);color:#fff;box-shadow:0 4px 0 #d94f7c}
+  .node.current{background:linear-gradient(180deg,#ffe08a,#ffb938);color:#6b4300;box-shadow:0 4px 0 #d18f12;animation:pulse 1.4s infinite}
+  .node.locked{opacity:.5}
+  .node .st{font-size:9px;letter-spacing:-1px;position:absolute;bottom:4px}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  .lockcover{position:absolute;inset:0;border-radius:24px;background:rgba(90,58,74,.55);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:8px;color:#fff;text-align:center;padding:12px}
+  .lockcover b{font-size:18px}
+  .lockcover .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .teaser{text-align:center;font-weight:800;opacity:.7;padding:10px}
+
+  /* game */
+  #game{padding-top:58px;align-items:center}
+  #hud{display:flex;gap:8px;width:100%;padding:4px 12px;align-items:stretch}
+  .hudbox{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:6px 10px;text-align:center}
+  .hudbox .lab{font-size:11px;font-weight:800;opacity:.6;text-transform:uppercase}
+  .hudbox .val{font-size:26px;font-weight:900;line-height:1.1}
+  #goals{flex:1;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .goal{display:flex;align-items:center;gap:3px;font-weight:900;font-size:17px}
+  .goal svg{width:28px;height:28px}
+  .goal.ok{color:#3fa36b}
+  #speech{display:flex;align-items:center;gap:8px;width:100%;padding:6px 12px;min-height:58px}
+  #speech .face{width:52px;flex:none}
+  #speech .bubble{background:#fff;border-radius:16px;padding:8px 12px;font-size:14px;font-weight:700;box-shadow:var(--shadow);position:relative}
+  #boardwrap{position:relative;margin-top:4px;padding:8px;background:rgba(255,255,255,.55);border-radius:22px;box-shadow:var(--shadow)}
+  #board{position:relative;touch-action:none}
+  .cellbg{position:absolute;border-radius:12px;background:rgba(255,255,255,.65)}
+  .tile{position:absolute;left:0;top:0;transition:transform .2s ease-in, opacity .2s;display:grid;place-items:center;will-change:transform}
+  .tile svg{width:86%;height:86%;filter:drop-shadow(0 2px 1px rgba(0,0,0,.15));transition:transform .15s}
+  .tile.sel svg{transform:scale(1.18)}
+  .tile.pop svg{transform:scale(0);transition:transform .2s ease-in}
+  .tile.bomb::before{content:"";position:absolute;inset:4%;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,236,150,.95),rgba(255,160,200,.4) 60%,transparent 72%);animation:glow 1s infinite alternate}
+  .tile.bomb svg{position:relative}
+  .tile.hint svg{animation:wiggle .5s 3}
+  @keyframes glow{from{transform:scale(.85)}to{transform:scale(1.05)}}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+  #combo{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:34px;font-weight:900;color:#ff6f9c;
+    text-shadow:0 3px 0 #fff;pointer-events:none;opacity:0;transition:opacity .2s}
+  #scoreline{font-weight:800;margin-top:8px;opacity:.75}
+
+  /* story */
+  #story{position:absolute;inset:0;z-index:30;padding-top:0;display:none;flex-direction:column;justify-content:flex-end;
+    background:linear-gradient(180deg,rgba(255,230,238,.2),rgba(90,58,74,.55));padding:16px}
+  #story.on{display:flex}
+  #story .scene{position:absolute;top:110px;left:0;right:0;display:flex;justify-content:center;gap:10px}
+  #story .scene .c{width:150px;transition:transform .3s, opacity .3s, filter .3s}
+  #story .scene .c.dim{opacity:.45;transform:scale(.9);filter:grayscale(.4)}
+  #story .scene .c.hide{display:none}
+  #story .chtitle{position:absolute;top:64px;left:0;right:0;text-align:center;font-weight:900;font-size:22px;color:#fff;
+    text-shadow:0 2px 8px rgba(90,58,74,.6)}
+  #story .box{background:var(--cream);border-radius:22px;padding:16px 18px 40px;box-shadow:var(--shadow);min-height:140px;position:relative}
+  #story .who{position:absolute;top:-16px;left:18px;background:var(--pink);color:#fff;font-weight:900;padding:4px 14px;border-radius:999px}
+  #story .who.puff{background:#a58be0}
+  #story .who.nar{background:#8a7a85}
+  #story .txt{font-size:17px;font-weight:700;line-height:1.4}
+  #story .next{position:absolute;right:16px;bottom:10px;font-weight:900;opacity:.6;animation:bob 1s infinite}
+  #story .skip{position:absolute;top:14px;right:14px;z-index:2}
+
+  /* modal */
+  #modal{position:absolute;inset:0;z-index:40;background:rgba(90,58,74,.5);display:none;align-items:center;justify-content:center;padding:18px}
+  #modal.on{display:flex}
+  .card{background:var(--cream);border-radius:26px;padding:22px 18px;width:100%;max-width:400px;text-align:center;box-shadow:var(--shadow);
+    max-height:92vh;overflow-y:auto;animation:popin .25s}
+  @keyframes popin{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  .card h2{margin:0 0 6px;font-size:26px;color:#ff6f9c}
+  .card p{margin:6px 0 14px;font-weight:700}
+  .card .face{width:110px;margin:0 auto}
+  .card .actions{display:flex;flex-direction:column;gap:12px;align-items:center;margin-top:10px}
+  .bigstars{font-size:44px;letter-spacing:4px;margin:4px 0}
+  .bigstars .off{filter:grayscale(1);opacity:.3}
+  .shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+  .pack{background:#fff;border-radius:18px;padding:12px 8px;box-shadow:0 4px 0 #e5c9d6;position:relative}
+  .pack .amt{font-size:22px;font-weight:900}
+  .pack .ico{font-size:34px}
+  .pack .tag{position:absolute;top:-8px;right:-4px;background:#ff6f9c;color:#fff;font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px}
+  .pack.wide{grid-column:1/-1;background:linear-gradient(135deg,#fff3c4,#ffd9e6)}
+  .pack .btn{margin-top:8px;width:100%}
+  .demo-note{font-size:11px;opacity:.6;margin-top:8px}
+  #toast{position:absolute;left:50%;bottom:28px;transform:translateX(-50%) translateY(120px);background:#5a3a4a;color:#fff;font-weight:800;
+    padding:10px 18px;border-radius:999px;z-index:60;transition:transform .3s;white-space:nowrap;font-size:14px}
+  #toast.on{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar" style="position:absolute;left:0;right:0;top:0">
+    <button class="iconbtn" id="backBtn" title="Back">🏠</button>
+    <div class="pill" id="livesPill">❤️ <span id="livesN">5</span><small id="livesT"></small></div>
+    <div class="pill" id="starsPill">⭐ <span id="starsN">0</span><span class="plus">+</span></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="soundBtn" title="Sound">🔊</button>
+  </div>
+
+  <!-- TITLE -->
+  <section class="screen on" id="title">
+    <div class="duo"><div class="c" id="tFox"></div><div class="c" id="tBun"></div></div>
+    <h1>Toffee &amp; Puff</h1>
+    <h2>Hearts Apart 💌</h2>
+    <button class="btn" id="playBtn">Play ▶</button>
+    <p style="font-weight:700;opacity:.6;margin-top:18px;font-size:13px">A cozy match-3 love story</p>
+  </section>
+
+  <!-- MAP -->
+  <section class="screen" id="map"></section>
+
+  <!-- GAME -->
+  <section class="screen" id="game">
+    <div id="hud">
+      <div class="hudbox"><div class="lab">Moves</div><div class="val" id="movesN">20</div></div>
+      <div class="hudbox" id="goals"></div>
+      <div class="hudbox"><div class="lab">Level</div><div class="val" id="lvlN">1</div></div>
+    </div>
+    <div id="speech"><div class="face" id="spFace"></div><div class="bubble" id="spText"></div></div>
+    <div id="boardwrap"><div id="board"></div><div id="combo"></div></div>
+    <div id="scoreline">Score: <span id="scoreN">0</span></div>
+  </section>
+
+  <div id="story">
+    <button class="btn ghost small skip" id="skipStory">Skip ⏭</button>
+    <div class="chtitle" id="stTitle"></div>
+    <div class="scene"><div class="c" id="stFox"></div><div class="c" id="stBun"></div></div>
+    <div class="box"><div class="who" id="stWho"></div><div class="txt" id="stTxt"></div><div class="next">tap ▸</div></div>
+  </div>
+  <div id="modal"><div class="card" id="card"></div></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+/* =====================================================================
+   PAYMENT CONFIG — see README.md for how to turn on real payments.
+   mode: 'demo'   -> purchases are granted for free (for testing)
+   mode: 'stripe' -> buttons open your Stripe Payment Links; after paying,
+                     Stripe sends the player back to ?paid={CHECKOUT_SESSION_ID}
+                     and /api/verify confirms the payment server-side.
+   ===================================================================== */
+const PAYMENT = {
+  mode: 'demo',
+  links: {
+    stars_s:   'https://buy.stripe.com/REPLACE_ME_1',
+    stars_m:   'https://buy.stripe.com/REPLACE_ME_2',
+    stars_l:   'https://buy.stripe.com/REPLACE_ME_3',
+    story_pass:'https://buy.stripe.com/REPLACE_ME_4',
+  },
+  verifyEndpoint: '/api/verify',
+};
+const PRODUCTS = {
+  stars_s:    {name:'Handful of Stars', stars:60,  price:'$0.99', ico:'⭐'},
+  stars_m:    {name:'Jar of Stars',     stars:350, price:'$4.99', ico:'🫙', tag:'POPULAR'},
+  stars_l:    {name:'Sky of Stars',     stars:800, price:'$9.99', ico:'🌌', tag:'BEST VALUE'},
+  story_pass: {name:'Story Pass',       stars:100, price:'$2.99', ico:'📖', pass:true},
+};
+const COST = { moves5:15, refill:25, chapter:120 };
+const MAX_LIVES = 5, REGEN_MS = 20*60*1000, DAILY_GIFT = 10, FREE_CHAPTERS = 2;
+
+/* ============================ ART ============================ */
+const MOUTH = {
+  happy:'<path d="M52 80 Q60 89 68 80" stroke="#3b2314" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  sad:'<path d="M52 87 Q60 80 68 87" stroke="#3b2314" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  wow:'<ellipse cx="60" cy="84" rx="5" ry="6" fill="#c2405e"/>',
+  shy:'<path d="M50 82 q5 4 10 0 q5 4 10 0" stroke="#3b2314" stroke-width="3" fill="none" stroke-linecap="round"/>',
+};
+function foxSVG(mood='happy'){
+  const tear = mood==='sad' ? '<path d="M44 66 q-3 7 0 9 q3 -2 0 -9z" fill="#8fd3ff"/>' : '';
+  return `<svg viewBox="0 0 120 124" xmlns="http://www.w3.org/2000/svg">
+   <path d="M20 46 L28 6 L54 30 Z" fill="#f08a3c" stroke="#6b3a1f" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M100 46 L92 6 L66 30 Z" fill="#f08a3c" stroke="#6b3a1f" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M28 36 L31 16 L44 30 Z" fill="#ffd9b8"/><path d="M92 36 L89 16 L76 30 Z" fill="#ffd9b8"/>
+   <ellipse cx="60" cy="64" rx="45" ry="39" fill="#f39a4c" stroke="#6b3a1f" stroke-width="3"/>
+   <path d="M30 70 Q60 108 90 70 Q78 96 60 98 Q42 96 30 70Z" fill="#fff4e6"/>
+   <circle cx="44" cy="60" r="5.5" fill="#3b2314"/><circle cx="76" cy="60" r="5.5" fill="#3b2314"/>
+   <circle cx="46" cy="58" r="1.8" fill="#fff"/><circle cx="78" cy="58" r="1.8" fill="#fff"/>
+   <ellipse cx="60" cy="73" rx="5" ry="3.6" fill="#3b2314"/>
+   <ellipse cx="31" cy="75" rx="7" ry="4.5" fill="#ff8f8f" opacity=".6"/><ellipse cx="89" cy="75" rx="7" ry="4.5" fill="#ff8f8f" opacity=".6"/>
+   ${MOUTH[mood]||MOUTH.happy}${tear}
+   <path d="M22 98 Q60 116 98 98 L97 110 Q60 126 23 110Z" fill="#4caf7d" stroke="#2d6e4c" stroke-width="2.5"/>
+   <path d="M80 106 l8 16 l9 -4 l-6 -14z" fill="#4caf7d" stroke="#2d6e4c" stroke-width="2.5"/>
+  </svg>`;
+}
+function bunSVG(mood='happy'){
+  const tear = mood==='sad' ? '<path d="M44 68 q-3 7 0 9 q3 -2 0 -9z" fill="#8fd3ff"/>' : '';
+  const m = (MOUTH[mood]||MOUTH.happy).replaceAll('#3b2314','#5a4570');
+  return `<svg viewBox="0 0 120 124" xmlns="http://www.w3.org/2000/svg">
+   <ellipse cx="40" cy="26" rx="11" ry="27" transform="rotate(-12 40 26)" fill="#fdfbff" stroke="#6b5a8a" stroke-width="3"/>
+   <ellipse cx="80" cy="26" rx="11" ry="27" transform="rotate(12 80 26)" fill="#fdfbff" stroke="#6b5a8a" stroke-width="3"/>
+   <ellipse cx="40" cy="28" rx="5" ry="18" transform="rotate(-12 40 28)" fill="#e3d4ff"/>
+   <ellipse cx="80" cy="28" rx="5" ry="18" transform="rotate(12 80 28)" fill="#e3d4ff"/>
+   <ellipse cx="60" cy="70" rx="44" ry="38" fill="#fdfbff" stroke="#6b5a8a" stroke-width="3"/>
+   <path d="M18 62 Q30 40 60 36 Q38 46 34 66Z" fill="#e3d4ff" opacity=".7"/>
+   <ellipse cx="44" cy="66" rx="4.5" ry="6.5" fill="#5a4570"/><ellipse cx="76" cy="66" rx="4.5" ry="6.5" fill="#5a4570"/>
+   <circle cx="45.5" cy="63.5" r="1.7" fill="#fff"/><circle cx="77.5" cy="63.5" r="1.7" fill="#fff"/>
+   <path d="M56 75 L64 75 L60 79Z" fill="#ff8fb3"/>
+   <ellipse cx="32" cy="80" rx="7.5" ry="5" fill="#ffb0c8" opacity=".75"/><ellipse cx="88" cy="80" rx="7.5" ry="5" fill="#ffb0c8" opacity=".75"/>
+   <g transform="translate(0,2)">${m}</g>${tear}
+   <g transform="translate(84,40)"><path d="M0 0 L-14 -9 L-14 9Z M0 0 L14 -9 L14 9Z" fill="#ff7fa8" stroke="#c2405e" stroke-width="2" stroke-linejoin="round"/><circle r="4.5" fill="#ffb3c9" stroke="#c2405e" stroke-width="2"/></g>
+  </svg>`;
+}
+
+const TYPES = ['heart','cookie','flower','leaf','moon','candy'];
+const TNAME = {heart:'Hearts',cookie:'Cookies',flower:'Flowers',leaf:'Leaves',moon:'Moonstones',candy:'Candies'};
+const TILE = {
+  heart:`<svg viewBox="0 0 40 40"><path d="M20 35 C4 24 3 13 9 8 C14 4 19 7 20 11 C21 7 26 4 31 8 C37 13 36 24 20 35Z" fill="#ff6f9c" stroke="#c2405e" stroke-width="2"/><ellipse cx="12.5" cy="14" rx="3" ry="2" fill="#fff" opacity=".7"/></svg>`,
+  cookie:`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#e3a865" stroke="#9a6430" stroke-width="2"/><circle cx="14" cy="15" r="2.4" fill="#5a3216"/><circle cx="24" cy="13" r="2" fill="#5a3216"/><circle cx="25" cy="24" r="2.6" fill="#5a3216"/><circle cx="15" cy="26" r="2" fill="#5a3216"/><circle cx="20" cy="20" r="1.5" fill="#5a3216"/></svg>`,
+  flower:`<svg viewBox="0 0 40 40"><g fill="#ffd84d" stroke="#d9a400" stroke-width="1.8">${[0,72,144,216,288].map(a=>`<ellipse cx="20" cy="10" rx="6" ry="8" transform="rotate(${a} 20 20)"/>`).join('')}</g><circle cx="20" cy="20" r="5.5" fill="#ff9a3c" stroke="#d96a00" stroke-width="1.8"/></svg>`,
+  leaf:`<svg viewBox="0 0 40 40"><path d="M8 32 C6 16 16 6 33 6 C34 22 26 33 8 32Z" fill="#7ed16b" stroke="#3f8f37" stroke-width="2"/><path d="M9 31 C16 22 22 16 30 9" stroke="#3f8f37" stroke-width="2" fill="none"/></svg>`,
+  moon:`<svg viewBox="0 0 40 40"><path d="M26 5 A15 15 0 1 0 35 27 A12 12 0 1 1 26 5Z" fill="#7fb8ff" stroke="#3e74c4" stroke-width="2"/><circle cx="14" cy="18" r="1.8" fill="#fff" opacity=".8"/></svg>`,
+  candy:`<svg viewBox="0 0 40 40"><path d="M8 13 L2 8 L3 20 L2 32 L8 27Z M32 13 L38 8 L37 20 L38 32 L32 27Z" fill="#c89cf5" stroke="#7a4cb3" stroke-width="1.8" stroke-linejoin="round"/><circle cx="20" cy="20" r="11" fill="#b17ff0" stroke="#7a4cb3" stroke-width="2"/><path d="M13 16 q7 -4 14 0 M12 22 q8 4 16 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/></svg>`,
+};
+
+/* ============================ STORY ============================ */
+const CHAPTERS = [
+  {name:'Chapter 1 · Cozy Cottage', blurb:'A secret birthday plan begins…', types:5},
+  {name:'Chapter 2 · Blossom Meadow', blurb:'Flowers, giggles… and a misunderstanding.', types:5},
+  {name:'Chapter 3 · Starlit Lake', blurb:'Is Toffee really leaving?', types:6},
+  {name:'Chapter 4 · Snowfall Festival', blurb:'One lantern. One promise.', types:6},
+];
+// speaker: N narrator, T Toffee, P Puff ; mood optional
+const SCENES = {
+  ch0start:[
+    ['N','In a little valley where snow falls like powdered sugar, two best friends live side by side.'],
+    ['T','Puff\'s birthday is in twenty days! I have to make it the best one ever.','happy'],
+    ['T','A cake? A bouquet? A glowing lantern? …Why not ALL of them?!','wow'],
+    ['P','Toffee has been sneaking around all week… Is he hiding something from me?','shy'],
+    ['N','Match treats to help Toffee gather ingredients for a secret birthday cake!'],
+  ],
+  ch0end:[
+    ['T','The cake is done! It\'s… a tiny bit burnt. But it\'s made with love!','shy'],
+    ['P','Toffee? Why do you smell like cookies and smoke?','wow'],
+    ['T','N-no reason! Gotta go! Bye!','wow'],
+    ['P','…He\'s definitely hiding something.','sad'],
+  ],
+  ch1start:[
+    ['N','Next on Toffee\'s list: the prettiest bouquet in the whole valley.'],
+    ['T','Puff loves sunflowers. And clovers. And… everything soft and yellow.','happy'],
+  ],
+  ch1end:[
+    ['N','That evening, Puff sees Toffee at the station carrying a huge suitcase… and a one-way train ticket.'],
+    ['P','A suitcase? A ticket? Toffee… are you leaving?','sad'],
+    ['P','And you didn\'t even tell me…','sad'],
+    ['N','Puff runs into the snowy night. Toffee doesn\'t notice — yet.'],
+  ],
+  ch2start:[
+    ['T','Puff\'s house is dark… and her scarf is lying by the path to the lake!','wow'],
+    ['T','Puff! PUFF! Where are you?!','sad'],
+    ['N','Collect moonstones to light the way across Starlit Lake.'],
+  ],
+  ch2end:[
+    ['T','Puff! I found you! You\'re freezing!','sad'],
+    ['P','Why do you care? You\'re leaving anyway…','sad'],
+    ['T','Leaving?! The ticket was to Festival Town — to buy your birthday lantern!','wow'],
+    ['P','…Oh. OH. I\'m such a silly bunny.','shy'],
+    ['N','But a howling snowstorm swallows the path home…'],
+  ],
+  ch3start:[
+    ['T','Hold my paw, Puff. I won\'t let go. Not ever.','happy'],
+    ['P','…Okay. I trust you.','shy'],
+    ['N','Guide them through the storm to the Snowfall Festival!'],
+  ],
+  ch3end:[
+    ['N','At midnight, the whole town gathers as Toffee lights a single lantern.'],
+    ['T','Happy birthday, Puff. The cake is burnt, the flowers are squished… but my heart is all yours.','shy'],
+    ['P','Toffee… the best gift was never the lantern. It\'s you.','happy'],
+    ['N','The lantern rises into the stars. ✨ THE END… for now.'],
+    ['N','💍 Chapter 5 · "The Spring Promise" — coming soon!'],
+  ],
+};
+const LEVEL_LINES = [
+  ['T','Strawberry cake needs lots of love. Let\'s match hearts!'],
+  ['T','Cookies for decorating! Yum… I mean, for Puff.'],
+  ['P','Toffee? Are you in the kitchen? …Hmm.'],
+  ['T','More cookies, more hearts. A cake has to be BIG!'],
+  ['T','Final layer! Don\'t burn, don\'t burn, don\'t burn…'],
+  ['T','Sunflowers first. They\'re bright like Puff\'s smile.'],
+  ['P','I picked clovers for Toffee too… if he\'s ever home.'],
+  ['T','Wrap it with ribbon… and leaves. Very fancy!'],
+  ['T','Cookies to bribe the florist bee. Totally normal.'],
+  ['T','The bouquet is almost ready! Then just the lantern…'],
+  ['T','Moonstones glow in the dark… they\'ll lead me to her.'],
+  ['T','Her paw prints… they go toward the ice!'],
+  ['P','It\'s so cold… *sniff* …stupid suitcase.'],
+  ['T','Hold on, Puff! I\'m coming!'],
+  ['T','I see her! Just a few more stones!'],
+  ['P','Toffee\'s paw is so warm…'],
+  ['T','Candy for the festival kids — they\'ll help us find the way!'],
+  ['P','I see lights! Is that the town?'],
+  ['T','The lantern shop! It\'s still open!'],
+  ['T','This is it. Everything for Puff.'],
+];
+const LEVELS = [
+  {moves:20, score:1500},
+  {moves:20, collect:{cookie:15}},
+  {moves:18, collect:{heart:18}},
+  {moves:20, collect:{cookie:18, heart:14}},
+  {moves:22, score:3000, collect:{heart:22}},
+  {moves:20, collect:{flower:18}},
+  {moves:20, collect:{flower:20, leaf:14}},
+  {moves:18, score:3000},
+  {moves:20, collect:{flower:24, cookie:16}},
+  {moves:22, collect:{flower:28, leaf:20}},
+  {moves:22, collect:{moon:16}},
+  {moves:22, score:3000, collect:{moon:18}},
+  {moves:20, collect:{moon:18, candy:15}},
+  {moves:22, score:4500},
+  {moves:24, collect:{moon:26, heart:18}},
+  {moves:22, collect:{heart:24}},
+  {moves:22, collect:{candy:22, cookie:18}},
+  {moves:20, score:5000},
+  {moves:24, collect:{heart:26, moon:20}},
+  {moves:26, score:5000, collect:{heart:30, flower:20}},
+];
+const PER_CH = 5;
+
+/* ============================ SAVE ============================ */
+const SAVE_KEY = 'toffeepuff_save_v1';
+const S = Object.assign({
+  stars:30, lives:MAX_LIVES, lastRegen:Date.now(), best:{}, unlockedCh:{}, pass:false,
+  seen:{}, lastGift:'', sound:true, claimed:[],
+}, JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'));
+const save = ()=>localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+const $ = id=>document.getElementById(id);
+const sleep = ms=>new Promise(r=>setTimeout(r,ms));
+
+function regen(){
+  if(S.lives>=MAX_LIVES){ S.lastRegen=Date.now(); return; }
+  const n = Math.floor((Date.now()-S.lastRegen)/REGEN_MS);
+  if(n>0){ S.lives=Math.min(MAX_LIVES,S.lives+n); S.lastRegen+=n*REGEN_MS; save(); }
+}
+function updateTop(){
+  regen();
+  $('livesN').textContent=S.lives; $('starsN').textContent=S.stars;
+  if(S.lives<MAX_LIVES){
+    const left = REGEN_MS-(Date.now()-S.lastRegen);
+    const m=Math.floor(left/60000), s=Math.floor(left/1000)%60;
+    $('livesT').textContent=` ${m}:${String(s).padStart(2,'0')}`;
+  } else $('livesT').textContent=' full';
+  $('soundBtn').textContent=S.sound?'🔊':'🔇';
+}
+setInterval(updateTop,1000);
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2200); }
+
+/* ============================ SOUND ============================ */
+let actx;
+function beep(freq=600,dur=.08,type='sine',vol=.08){
+  if(!S.sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type=type; o.frequency.value=freq; g.gain.value=vol;
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime+dur);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+const sfx = {
+  pop:(c)=>beep(500+c*90,.12,'triangle'),
+  swap:()=>beep(380,.05),
+  bad:()=>beep(160,.15,'square',.04),
+  boom:()=>{beep(120,.25,'sawtooth',.06);beep(240,.2,'triangle')},
+  win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle'),i*130)),
+  lose:()=>[392,330,262].forEach((f,i)=>setTimeout(()=>beep(f,.22,'triangle'),i*160)),
+};
+
+/* ============================ SCREENS ============================ */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  $('backBtn').style.visibility = id==='title'?'hidden':'visible';
+}
+const chUnlocked = ch => ch<FREE_CHAPTERS || S.pass || S.unlockedCh[ch];
+const levelDone = i => S.best[i]>0;
+const currentLevel = ()=>{ let i=0; while(i<LEVELS.length && levelDone(i)) i++; return i; };
+
+function renderMap(){
+  const cur = currentLevel();
+  let html='';
+  CHAPTERS.forEach((ch,ci)=>{
+    html+=`<div class="chapter"><h3>${ch.name}</h3><p>${ch.blurb}</p><div class="nodes">`;
+    for(let k=0;k<PER_CH;k++){
+      const i=ci*PER_CH+k, b=S.best[i]||0;
+      const cls = b>0?'done':(i===cur?'current':(i>cur?'locked':''));
+      html+=`<button class="node ${cls}" data-l="${i}">${i+1}<span class="st">${b?'⭐'.repeat(b):''}</span></button>`;
+    }
+    html+='</div>';
+    if(!chUnlocked(ci)){
+      html+=`<div class="lockcover"><b>🔒 Locked</b><span style="font-size:13px;font-weight:700">Find out what happens next!</span>
+        <div class="row"><button class="btn gold small" data-unlock="${ci}">Unlock · ${COST.chapter}⭐</button>
+        <button class="btn small" data-buy="story_pass">Story Pass ${PRODUCTS.story_pass.price}</button></div></div>`;
+    }
+    html+='</div>';
+  });
+  html+=`<div class="teaser">💍 Chapter 5 · The Spring Promise — coming soon</div>`;
+  $('map').innerHTML=html;
+  $('map').querySelectorAll('.node').forEach(n=>n.onclick=()=>tryStart(+n.dataset.l));
+  $('map').querySelectorAll('[data-unlock]').forEach(b=>b.onclick=()=>unlockChapter(+b.dataset.unlock));
+  $('map').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));
+  const node=$('map').querySelector('.node.current'); if(node) setTimeout(()=>node.scrollIntoView({block:'center',behavior:'smooth'}),50);
+}
+function openMap(){ show('map'); renderMap(); dailyGift(); }
+
+function dailyGift(){
+  const today=new Date().toDateString();
+  if(S.lastGift===today) return;
+  S.lastGift=today; S.stars+=DAILY_GIFT; save(); updateTop();
+  modal(`<div class="face">${bunSVG('happy')}</div><h2>Daily Gift!</h2><p>Puff left you a present 🎁<br><b>+${DAILY_GIFT} ⭐</b></p>
+    <div class="actions"><button class="btn" data-close>Thank you!</button></div>`);
+}
+
+function unlockChapter(ci){
+  if(S.stars<COST.chapter){ toast('Not enough stars!'); return openShop(); }
+  S.stars-=COST.chapter; S.unlockedCh[ci]=true; save(); updateTop(); renderMap(); sfx.win();
+  toast(`${CHAPTERS[ci].name.split('·')[0]}unlocked!`);
+}
+
+function tryStart(i){
+  const cur=currentLevel();
+  if(i>cur) return toast('Finish the previous level first!');
+  const ci=Math.floor(i/PER_CH);
+  if(!chUnlocked(ci)) return paywall(ci);
+  regen();
+  if(S.lives<=0) return noLives();
+  const go=()=>startLevel(i);
+  const key='ch'+ci+'start';
+  if(i%PER_CH===0 && !S.seen[key]) playStory(key, CHAPTERS[ci].name, ()=>{S.seen[key]=1;save();go();});
+  else go();
+}
+
+/* ============================ STORY PLAYER ============================ */
+let storyQ=[], storyDone=null;
+function playStory(key,title,done){
+  storyQ=[...SCENES[key]]; storyDone=done; $('stTitle').textContent=title;
+  $('story').classList.add('on'); nextLine();
+}
+function nextLine(){
+  const L=storyQ.shift();
+  if(!L){ $('story').classList.remove('on'); const d=storyDone; storyDone=null; d&&d(); return; }
+  const [who,txt,mood='happy']=L;
+  $('stTxt').textContent=txt;
+  const w=$('stWho'); w.className='who'+(who==='P'?' puff':who==='N'?' nar':'');
+  w.textContent = who==='T'?'Toffee':who==='P'?'Puff':'Story';
+  if(who==='T'){ $('stFox').innerHTML=foxSVG(mood); }
+  if(who==='P'){ $('stBun').innerHTML=bunSVG(mood); }
+  $('stFox').className='c'+(who==='P'?' dim':''); $('stBun').className='c'+(who==='T'?' dim':'');
+  beep(who==='P'?880:who==='T'?520:400,.05,'triangle',.04);
+}
+$('story').onclick=e=>{ if(e.target.id!=='skipStory') nextLine(); };
+$('skipStory').onclick=()=>{ storyQ=[]; nextLine(); };
+
+/* ============================ MODALS ============================ */
+function modal(html){ $('card').innerHTML=html; $('modal').classList.add('on');
+  $('card').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal); }
+function closeModal(){ $('modal').classList.remove('on'); }
+
+function paywall(ci){
+  modal(`<div class="face">${bunSVG('sad')}</div><h2>${CHAPTERS[ci].name}</h2><p>${CHAPTERS[ci].blurb}<br>Unlock to continue the story!</p>
+    <div class="actions">
+      <button class="btn gold" id="pwStars">Unlock for ${COST.chapter} ⭐</button>
+      <button class="btn" id="pwPass">📖 Story Pass — all chapters + 100⭐ · ${PRODUCTS.story_pass.price}</button>
+      <button class="btn ghost small" data-close>Maybe later</button></div>`);
+  $('pwStars').onclick=()=>{closeModal();unlockChapter(ci);};
+  $('pwPass').onclick=()=>buy('story_pass');
+}
+function noLives(){
+  modal(`<div class="face">${foxSVG('sad')}</div><h2>Out of hearts!</h2><p>Next heart in <b>${$('livesT').textContent.trim()}</b><br>or refill now:</p>
+    <div class="actions"><button class="btn gold" id="refillBtn">Refill ❤️×${MAX_LIVES} · ${COST.refill}⭐</button>
+    <button class="btn ghost small" data-close>I'll wait</button></div>`);
+  $('refillBtn').onclick=()=>{
+    if(S.stars<COST.refill){ toast('Not enough stars!'); return openShop(); }
+    S.stars-=COST.refill; S.lives=MAX_LIVES; save(); updateTop(); closeModal(); toast('Hearts refilled! ❤️');
+  };
+}
+function openShop(){
+  const p=k=>{const P=PRODUCTS[k];return `<div class="pack ${P.pass?'wide':''}">${P.tag?`<span class="tag">${P.tag}</span>`:''}
+    <div class="ico">${P.ico}</div><div class="amt">${P.pass?'Story Pass':P.stars+' ⭐'}</div>
+    <div style="font-size:12px;font-weight:700;opacity:.7">${P.pass?(S.pass?'Owned ✓':'All chapters forever + 100⭐'):P.name}</div>
+    <button class="btn small ${P.pass?'':'gold'}" data-buy="${k}" ${P.pass&&S.pass?'disabled':''}>${P.price}</button></div>`;};
+  modal(`<h2>Star Shop ⭐</h2><p style="margin-bottom:4px">Stars buy extra moves, hearts and new chapters!</p>
+    <div class="shopgrid">${p('story_pass')}${p('stars_s')}${p('stars_m')}${p('stars_l')}</div>
+    <div class="actions"><button class="btn ghost small" data-close>Close</button></div>
+    ${PAYMENT.mode==='demo'?'<div class="demo-note">Demo mode: purchases are free for testing.</div>':''}`);
+  $('card').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));
+}
+
+/* ============================ PAYMENTS ============================ */
+function grant(k){
+  const P=PRODUCTS[k]; if(!P) return;
+  S.stars+=P.stars; if(P.pass) S.pass=true; save(); updateTop(); sfx.win();
+  closeModal(); toast(`Thank you! +${P.stars}⭐${P.pass?' · Story Pass unlocked':''}`);
+  if($('map').classList.contains('on')) renderMap();
+}
+function buy(k){
+  if(PAYMENT.mode==='stripe'){
+    location.href = PAYMENT.links[k];
+    return;
+  }
+  grant(k); // demo
+}
+async function checkReturnFromStripe(){
+  const id=new URLSearchParams(location.search).get('paid');
+  if(!id) return;
+  history.replaceState({},'',location.pathname);
+  if(S.claimed.includes(id)) return;
+  try{
+    const r=await fetch(`${PAYMENT.verifyEndpoint}?session_id=${encodeURIComponent(id)}`);
+    const d=await r.json();
+    if(d.paid && PRODUCTS[d.product]){ S.claimed.push(id); grant(d.product); }
+    else toast('Payment not confirmed yet.');
+  }catch(e){ toast('Could not verify payment.'); }
+}
+
+/* ============================ MATCH-3 ENGINE ============================ */
+const W=7, H=8;
+let grid=[], cell=48, G=null, busy=false, sel=null, hintT=null, uid=0;
+const boardEl=$('board');
+
+function rndType(){ return TYPES[Math.floor(Math.random()*G.types)]; }
+function key(r,c){return r*W+c;}
+function place(t,r,c){ t.el.style.transform=`translate(${c*cell}px,${r*cell}px)`; }
+function mkTile(type,r,c,startRow=r){
+  const el=document.createElement('div'); el.className='tile';
+  el.style.width=el.style.height=cell+'px'; el.innerHTML=TILE[type];
+  const t={id:uid++,type,bomb:false,el};
+  el.style.transform=`translate(${c*cell}px,${startRow*cell}px)`;
+  boardEl.appendChild(el);
+  return t;
+}
+const typeAt=(r,c)=>(r>=0&&r<H&&c>=0&&c<W&&grid[r][c])?grid[r][c].type:null;
+
+function findRuns(){
+  const runs=[];
+  for(let r=0;r<H;r++){ let c=0; while(c<W){ const t=typeAt(r,c); let e=c; while(t&&e+1<W&&typeAt(r,e+1)===t)e++;
+    if(t&&e-c>=2){const run=[];for(let x=c;x<=e;x++)run.push([r,x]);runs.push(run);} c=e+1; } }
+  for(let c=0;c<W;c++){ let r=0; while(r<H){ const t=typeAt(r,c); let e=r; while(t&&e+1<H&&typeAt(e+1,c)===t)e++;
+    if(t&&e-r>=2){const run=[];for(let y=r;y<=e;y++)run.push([y,c]);runs.push(run);} r=e+1; } }
+  return runs;
+}
+function swapData(a,b){ const t=grid[a[0]][a[1]]; grid[a[0]][a[1]]=grid[b[0]][b[1]]; grid[b[0]][b[1]]=t; }
+function findMove(){
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++)for(const [dr,dc] of [[0,1],[1,0]]){
+    const r2=r+dr,c2=c+dc; if(r2>=H||c2>=W) continue;
+    if(grid[r][c].bomb||grid[r2][c2].bomb) return [[r,c],[r2,c2]];
+    swapData([r,c],[r2,c2]); const ok=findRuns().length>0; swapData([r,c],[r2,c2]);
+    if(ok) return [[r,c],[r2,c2]];
+  }
+  return null;
+}
+function fillNoMatches(){
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++){
+    let t; do{ t=rndType(); }while((typeAt(r,c-1)===t&&typeAt(r,c-2)===t)||(typeAt(r-1,c)===t&&typeAt(r-2,c)===t));
+    if(grid[r][c]){ grid[r][c].type=t; grid[r][c].el.innerHTML=TILE[t]; }
+    else grid[r][c]=mkTile(t,r,c,r-H);
+  }
+}
+function buildBoard(){
+  boardEl.innerHTML=''; grid=Array.from({length:H},()=>Array(W).fill(null));
+  cell=Math.floor(Math.min(window.innerWidth-40, 440, (window.innerHeight-260)*W/H)/W);
+  boardEl.style.width=cell*W+'px'; boardEl.style.height=cell*H+'px';
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++){ const b=document.createElement('div'); b.className='cellbg';
+    Object.assign(b.style,{left:c*cell+2+'px',top:r*cell+2+'px',width:cell-4+'px',height:cell-4+'px'}); boardEl.appendChild(b); }
+  let tries=0;
+  do{ fillNoMatches(); tries++; }while(!findMove() && tries<50);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ for(let r=0;r<H;r++)for(let c=0;c<W;c++) place(grid[r][c],r,c); }));
+}
+async function shuffle(){
+  toast('No moves — shuffling!');
+  let tries=0; do{ fillNoMatches(); tries++; }while(!findMove()&&tries<50);
+  await sleep(300);
+}
+
+function startLevel(i){
+  const L=LEVELS[i], ci=Math.floor(i/PER_CH);
+  G={i, moves:L.moves, score:0, scoreGoal:L.score||0, collect:{...(L.collect||{})}, got:{}, types:CHAPTERS[ci].types, bought:false, over:false};
+  for(const k in G.collect) G.got[k]=0;
+  show('game'); $('lvlN').textContent=i+1;
+  const [who,txt]=LEVEL_LINES[i];
+  $('spFace').innerHTML= who==='P'?bunSVG('shy'):foxSVG('happy'); $('spText').textContent=txt;
+  buildBoard(); renderHud(); resetHint();
+}
+function goalsMet(){ if(G.score<G.scoreGoal) return false; for(const k in G.collect) if(G.got[k]<G.collect[k]) return false; return true; }
+function renderHud(){
+  $('movesN').textContent=G.moves; $('scoreN').textContent=G.score;
+  let h='';
+  for(const k in G.collect){ const left=Math.max(0,G.collect[k]-G.got[k]);
+    h+=`<div class="goal ${left?'':'ok'}">${TILE[k]}${left?left:'✓'}</div>`; }
+  if(G.scoreGoal){ const ok=G.score>=G.scoreGoal; h+=`<div class="goal ${ok?'ok':''}">🏆${ok?'✓':Math.max(0,G.scoreGoal-G.score)}</div>`; }
+  $('goals').innerHTML=h;
+}
+function showCombo(n){ if(n<2) return; const el=$('combo'); el.textContent=['','','Sweet!','Lovely!','Adorable!','PURRFECT!'][Math.min(n,5)];
+  el.style.opacity=1; clearTimeout(el._h); el._h=setTimeout(()=>el.style.opacity=0,700); }
+
+async function resolve(swapped=[], forced=null){
+  let combo=0;
+  while(true){
+    const clear=new Set(), spawns=[];
+    if(forced){ forced.forEach(k=>clear.add(k)); forced=null; }
+    for(const run of findRuns()){
+      run.forEach(([r,c])=>clear.add(key(r,c)));
+      if(run.length>=4){
+        const s=run.find(([r,c])=>swapped.some(([a,b])=>a===r&&b===c)) || run[Math.floor(run.length/2)];
+        spawns.push(s);
+      }
+    }
+    if(!clear.size) break;
+    combo++;
+    // bombs explode 3x3
+    const q=[...clear], blown=new Set(); let boom=false;
+    while(q.length){ const k=q.pop(), r=Math.floor(k/W), c=k%W, t=grid[r][c];
+      if(t&&t.bomb&&!blown.has(k)){ blown.add(k); boom=true;
+        for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){ const rr=r+dr,cc=c+dc;
+          if(rr>=0&&rr<H&&cc>=0&&cc<W){ const kk=key(rr,cc); if(!clear.has(kk)){clear.add(kk);q.push(kk);} } } } }
+    for(const [r,c] of spawns){ const t=grid[r][c]; if(t&&!t.bomb){ clear.delete(key(r,c)); t.bomb=true; t.el.classList.add('bomb'); } }
+    for(const k of clear){ const r=Math.floor(k/W), c=k%W, t=grid[r][c]; if(!t) continue;
+      if(t.type in G.got) G.got[t.type]++;
+      G.score+=20*combo; t.el.classList.add('pop'); const el=t.el; setTimeout(()=>el.remove(),230); grid[r][c]=null; }
+    boom?sfx.boom():sfx.pop(combo); showCombo(combo); renderHud();
+    await sleep(230);
+    // gravity
+    for(let c=0;c<W;c++){
+      let w=H-1;
+      for(let r=H-1;r>=0;r--) if(grid[r][c]){ if(r!==w){ grid[w][c]=grid[r][c]; grid[r][c]=null; } w--; }
+      const n=w+1;
+      for(let r=0;r<n;r++) grid[r][c]=mkTile(rndType(),r,c,r-n);
+    }
+    boardEl.offsetWidth; // reflow so new tiles start above the board
+    for(let r=0;r<H;r++)for(let c=0;c<W;c++) place(grid[r][c],r,c);
+    await sleep(260);
+    swapped=[];
+  }
+}
+
+async function trySwap(a,b){
+  if(busy||G.over) return;
+  busy=true; clearSel(); resetHint();
+  const A=grid[a[0]][a[1]], B=grid[b[0]][b[1]];
+  swapData(a,b); place(A,b[0],b[1]); place(B,a[0],a[1]); sfx.swap();
+  await sleep(200);
+  let forced=null;
+  if(A.bomb||B.bomb){ forced=new Set(); if(A.bomb) forced.add(key(b[0],b[1])); if(B.bomb) forced.add(key(a[0],a[1])); }
+  if(!forced && !findRuns().length){
+    swapData(a,b); place(A,a[0],a[1]); place(B,b[0],b[1]); sfx.bad(); await sleep(200); busy=false; return;
+  }
+  G.moves--; renderHud();
+  await resolve([a,b], forced);
+  if(!findMove()) await shuffle();
+  busy=false; checkEnd();
+}
+
+function checkEnd(){
+  if(G.over) return;
+  if(goalsMet()){ G.over=true; setTimeout(winLevel,350); }
+  else if(G.moves<=0){ G.over=true; setTimeout(loseLevel,350); }
+}
+
+function winLevel(){
+  sfx.win(); clearTimeout(hintT);
+  const L=LEVELS[G.i], frac=G.moves/L.moves;
+  let rating = G.bought?1 : frac>=.3?3 : frac>=.1?2 : 1;
+  const prev=S.best[G.i]||0, earned=Math.max(0,rating-prev);
+  S.best[G.i]=Math.max(prev,rating); S.stars+=earned; save(); updateTop();
+  const stars=[1,2,3].map(n=>`<span class="${n<=rating?'':'off'}">⭐</span>`).join('');
+  const i=G.i, last=(i+1)%PER_CH===0, ci=Math.floor(i/PER_CH);
+  modal(`<div class="duo"><div class="c" style="width:90px">${foxSVG('happy')}</div><div class="c" style="width:90px">${bunSVG('happy')}</div></div>
+    <h2>Level ${i+1} clear!</h2><div class="bigstars">${stars}</div>
+    <p>Score ${G.score}${earned?`<br>+${earned} ⭐ earned`:''}</p>
+    <div class="actions"><button class="btn" id="nextBtn">${last?'Continue story 📖':'Next level ▶'}</button>
+    <button class="btn ghost small" id="mapBtn">Map</button></div>`);
+  $('mapBtn').onclick=()=>{closeModal();openMap();};
+  $('nextBtn').onclick=()=>{
+    closeModal();
+    if(last){ const k='ch'+ci+'end';
+      playStory(k, CHAPTERS[ci].name, ()=>{ S.seen[k]=1; save();
+        if(i+1>=LEVELS.length) return openMap();
+        if(!chUnlocked(ci+1)){ openMap(); paywall(ci+1); } else tryStart(i+1); });
+    } else tryStart(i+1);
+  };
+}
+function loseLevel(){
+  sfx.lose(); clearTimeout(hintT);
+  const left=[]; for(const k in G.collect){const n=G.collect[k]-G.got[k]; if(n>0) left.push(`${n} ${TNAME[k]}`);}
+  if(G.score<G.scoreGoal) left.push(`${G.scoreGoal-G.score} points`);
+  modal(`<div class="face">${foxSVG('sad')}</div><h2>So close!</h2><p>Still needed: ${left.join(', ')}</p>
+    <div class="actions"><button class="btn gold" id="moreBtn">+5 Moves · ${COST.moves5}⭐</button>
+    <button class="btn ghost small" id="giveBtn">Give up (−1 ❤️)</button></div>`);
+  $('moreBtn').onclick=()=>{
+    if(S.stars<COST.moves5){ toast('Not enough stars!'); return openShop(); }
+    S.stars-=COST.moves5; save(); updateTop(); G.moves+=5; G.bought=true; G.over=false; renderHud(); closeModal(); resetHint();
+  };
+  $('giveBtn').onclick=()=>{ S.lives=Math.max(0,S.lives-1); if(S.lives===MAX_LIVES-1) S.lastRegen=Date.now(); save(); updateTop(); closeModal(); openMap(); };
+}
+
+/* input */
+function clearSel(){ if(sel){ const t=grid[sel[0]]?.[sel[1]]; t&&t.el.classList.remove('sel'); sel=null; } }
+function cellFrom(e){ const rc=boardEl.getBoundingClientRect(); const c=Math.floor((e.clientX-rc.left)/cell), r=Math.floor((e.clientY-rc.top)/cell);
+  return (r>=0&&r<H&&c>=0&&c<W)?[r,c]:null; }
+let down=null;
+boardEl.addEventListener('pointerdown',e=>{ if(busy||G?.over) return; const p=cellFrom(e); if(!p) return; down={p,x:e.clientX,y:e.clientY,moved:false}; });
+boardEl.addEventListener('pointermove',e=>{
+  if(!down||down.moved) return; const dx=e.clientX-down.x, dy=e.clientY-down.y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<cell*.35) return;
+  down.moved=true; const [r,c]=down.p; const t=Math.abs(dx)>Math.abs(dy)?[r,c+Math.sign(dx)]:[r+Math.sign(dy),c];
+  if(t[0]>=0&&t[0]<H&&t[1]>=0&&t[1]<W) trySwap(down.p,t);
+});
+boardEl.addEventListener('pointerup',()=>{
+  if(!down) return; const {p,moved}=down; down=null; if(moved) return;
+  if(sel){ const [r,c]=sel; if(Math.abs(r-p[0])+Math.abs(c-p[1])===1){ const s=sel; clearSel(); trySwap(s,p); return; } clearSel(); }
+  sel=p; grid[p[0]][p[1]].el.classList.add('sel');
+});
+function resetHint(){
+  clearTimeout(hintT);
+  document.querySelectorAll('.tile.hint').forEach(t=>t.classList.remove('hint'));
+  hintT=setTimeout(()=>{ if(busy||!G||G.over||!$('game').classList.contains('on')) return;
+    const m=findMove(); if(m) m.forEach(([r,c])=>grid[r][c].el.classList.add('hint')); },6000);
+}
+
+/* ============================ WIRING ============================ */
+$('tFox').innerHTML=foxSVG('happy'); $('tBun').innerHTML=bunSVG('shy');
+$('stFox').innerHTML=foxSVG(); $('stBun').innerHTML=bunSVG();
+for(let i=0;i<8;i++){ const h=document.createElement('div'); h.className='floatheart'; h.textContent=['💗','💕','✨','💖'][i%4];
+  h.style.left=(8+i*11)+'%'; h.style.bottom='8%'; h.style.animationDelay=(i*.55)+'s'; $('title').appendChild(h); }
+$('playBtn').onclick=()=>{ beep(660,.1,'triangle'); openMap(); };
+$('backBtn').onclick=()=>{
+  if($('game').classList.contains('on')){
+    if(G && !G.over){
+      modal(`<h2>Leave level?</h2><p>You'll lose 1 ❤️</p><div class="actions"><button class="btn" id="qYes">Leave</button><button class="btn ghost small" data-close>Keep playing</button></div>`);
+      $('qYes').onclick=()=>{ G.over=true; S.lives=Math.max(0,S.lives-1); if(S.lives===MAX_LIVES-1) S.lastRegen=Date.now(); save(); updateTop(); closeModal(); openMap(); };
+    } else openMap();
+  } else if($('map').classList.contains('on')) show('title'); else openMap();
+};
+$('starsPill').onclick=openShop;
+$('livesPill').onclick=()=>{ if(S.lives<MAX_LIVES) noLives(); };
+$('soundBtn').onclick=()=>{ S.sound=!S.sound; save(); updateTop(); };
+$('modal').addEventListener('click',e=>{ if(e.target.id==='modal' && !(G&&G.over&&$('game').classList.contains('on'))) closeModal(); });
+show('title'); updateTop(); checkReturnFromStripe();
+</script>
+</body>
+</html>
