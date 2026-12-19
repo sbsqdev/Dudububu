@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoxStar AI Sales Coach</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{
+  --purple:#4b1f6f; --purple-2:#6a3a93; --purple-soft:#f3eef8; --gold:#f7e6a8; --gold-2:#d9a91a;
+  --ink:#1f1630; --muted:#6b6478; --line:#e4dcec; --bg:#faf8fc; --card:#fff;
+  --good:#1f8a4c; --good-bg:#e7f6ee; --bad:#c0392b; --bad-bg:#fdecea; --warn:#a86b00; --warn-bg:#fff4dc;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--purple);color:#fff;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(40,10,60,.25)}
+.bar{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px 18px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.04em;display:flex;align-items:center;gap:8px;font-size:16px}
+.brand .star{color:var(--gold)}
+.brand small{font-weight:500;opacity:.75;letter-spacing:0}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav button{background:transparent;border:0;color:#e9def3;padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600}
+nav button:hover{background:rgba(255,255,255,.1)}
+nav button[aria-selected=true]{background:var(--gold);color:var(--purple)}
+main{max-width:1240px;margin:0 auto;padding:20px 18px 60px}
+section.tab{display:none}
+section.tab.on{display:block}
+h1{font-size:24px;margin:0 0 4px;color:var(--purple)}
+h2{font-size:17px;margin:0 0 10px;color:var(--purple)}
+h3{font-size:14px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.sub{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.live-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media (max-width:900px){.g2,.g3,.g4,.live-grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 1px 2px rgba(60,20,90,.04)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+input[type=text],select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;min-width:0}
+textarea{width:100%;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--purple-2);outline-offset:0;border-color:transparent}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--purple-2)}
+.btn.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+.btn.primary:hover{background:var(--purple-2)}
+.btn.gold{background:var(--gold);border-color:var(--gold-2);color:var(--purple)}
+.btn.rec{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 12px;cursor:pointer;font-weight:600}
+.seg button.on{background:var(--purple);color:#fff}
+.seg button.on .kbd{color:var(--purple)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--purple-soft);color:var(--purple)}
+.pill.good{background:var(--good-bg);color:var(--good)}.pill.bad{background:var(--bad-bg);color:var(--bad)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.muted{color:var(--muted)}.small{font-size:13px}.tiny{font-size:12px}
+.kpi{background:var(--gold);border:1px solid #e8cf78;border-radius:var(--r);padding:14px 16px}
+.kpi b{display:block;font-size:28px;color:var(--purple);line-height:1.1}
+.kpi span{font-size:13px}
+.kpi.alt{background:#fff;border-color:var(--line)}
+/* transcript */
+.transcript{height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fcfbfe}
+.line{display:flex;gap:8px;margin:0 0 8px;align-items:flex-start}
+.line .who{flex:0 0 auto;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-top:2px}
+.line.rep .who{background:var(--purple);color:#fff}
+.line.cust .who{background:var(--gold);color:var(--purple)}
+.line .txt{white-space:pre-wrap}
+.line.interim .txt{color:var(--muted);font-style:italic}
+.flag{font-size:11px;margin-left:6px}
+/* coach */
+.cue{border-radius:var(--r);padding:16px;background:linear-gradient(135deg,var(--purple),var(--purple-2));color:#fff;min-height:150px}
+.cue .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;font-weight:700}
+.cue .now{font-size:20px;font-weight:800;margin:4px 0 10px;line-height:1.25}
+.cue .say{background:rgba(255,255,255,.12);border-left:3px solid var(--gold);padding:8px 10px;border-radius:6px;font-size:15px}
+.cue .why{font-size:12px;opacity:.85;margin-top:8px}
+.meters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.meter{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;background:#fff}
+.meter b{display:block;font-size:20px;color:var(--purple)}
+.meter span{font-size:11px;color:var(--muted)}
+.bar-track{height:8px;border-radius:99px;background:var(--purple-soft);overflow:hidden;margin-top:6px}
+.bar-fill{height:100%;background:var(--purple-2)}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.steps li:last-child{border:0}
+.chk{flex:0 0 18px;height:18px;border-radius:5px;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:#fff;margin-top:1px}
+.steps li.done .chk{background:var(--good);border-color:var(--good)}
+.alerts{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
+.alert{border-radius:8px;padding:8px 10px;font-size:13px;border:1px solid}
+.alert.tip{background:var(--purple-soft);border-color:#dccdeb}
+.alert.warn{background:var(--warn-bg);border-color:#f2d9a1}
+.alert.good{background:var(--good-bg);border-color:#bfe6cf}
+.alert.bad{background:var(--bad-bg);border-color:#f3c5bf}
+.alert b{display:block}
+.kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--purple);color:#fff;text-align:left;padding:8px 10px;font-size:12px;font-weight:700}
+th:first-child{border-top-left-radius:8px}th:last-child{border-top-right-radius:8px}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#fbf9fd}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.hbar{display:flex;align-items:center;gap:8px}
+.hbar .t{flex:1;height:10px;background:var(--purple-soft);border-radius:99px;overflow:hidden}
+.hbar .f{height:100%;background:var(--purple-2);border-radius:99px}
+.hbar .f.hi{background:var(--good)}.hbar .f.lo{background:var(--bad)}
+.hbar .v{width:44px;text-align:right;font-variant-numeric:tabular-nums;font-size:13px;font-weight:700}
+/* score */
+.score-ring{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--purple-2) calc(var(--p)*1%),var(--purple-soft) 0)}
+.score-ring div{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:28px;font-weight:800;color:var(--purple)}
+.dim{display:grid;grid-template-columns:170px 1fr 34px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.dim:last-child{border:0}
+.dots{display:flex;gap:4px}.dots i{width:16px;height:16px;border-radius:4px;background:var(--purple-soft)}.dots i.on{background:var(--purple-2)}
+.miss{border-left:3px solid var(--gold-2);padding:6px 10px;margin:0 0 10px;background:#fffbea;border-radius:0 8px 8px 0}
+.miss .better{color:var(--purple);font-weight:600}
+ul.clean{margin:0;padding-left:18px}ul.clean li{margin:3px 0}
+.rep-card h2{display:flex;align-items:center;gap:8px}
+.badge{font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;background:var(--gold);color:var(--purple)}
+.pb-card{border-top:4px solid var(--purple-2)}
+.pb-card .src{font-size:12px;color:var(--muted);margin-bottom:6px}
+.pb-card .line-ex{background:var(--purple-soft);border-radius:8px;padding:8px 10px;font-style:italic;margin-top:8px;font-size:14px}
+.log-item{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:#fff}
+.log-item.booked{border-left:4px solid var(--good)}.log-item.open{border-left:4px solid var(--gold-2)}.log-item.none{border-left:4px solid var(--bad)}
+.status{font-size:12px;padding:6px 10px;border-radius:8px;background:var(--purple-soft);color:var(--purple)}
+.status.off{background:var(--warn-bg);color:var(--warn)}
+.hidden{display:none!important}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pulse{animation:pu 1.4s ease-in-out infinite}
+@keyframes pu{50%{opacity:.55}}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><span class="star">★</span> BOXSTAR·MOVING <small>AI Sales Coach</small></div>
+    <nav role="tablist">
+      <button role="tab" data-tab="live" aria-selected="true">🎙 Live Coach</button>
+      <button role="tab" data-tab="analyze" aria-selected="false">📋 Call Analysis</button>
+      <button role="tab" data-tab="team" aria-selected="false">📈 Team Insights</button>
+      <button role="tab" data-tab="playbook" aria-selected="false">📚 Playbook</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ================= LIVE ================= -->
+<section class="tab on" id="tab-live">
+  <div class="row" style="margin-bottom:12px">
+    <div>
+      <h1>Live Call Coach</h1>
+      <p class="sub" style="margin:0">Real-time cues while you're on the phone, or practice against an AI customer.</p>
+    </div>
+    <div class="spacer"></div>
+    <div id="aiStatus" class="status">Checking AI…</div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="row">
+      <label class="f">Mode
+        <div class="seg" id="modeSeg"><button data-v="live" class="on">Live call</button><button data-v="practice">Practice (AI customer)</button></div>
+      </label>
+      <label class="f">Call type
+        <select id="callType">
+          <option value="new">New lead / estimate</option>
+          <option value="confirm">Week-ahead confirmation (packing + cleaning)</option>
+          <option value="followup">Follow-up call</option>
+        </select>
+      </label>
+      <label class="f">Rep
+        <select id="repSel"></select>
+      </label>
+      <label class="f">Customer first name
+        <input type="text" id="custName" placeholder="e.g. Maria" size="12">
+      </label>
+      <label class="f" id="personaWrap" style="display:none;flex:1;min-width:220px">Practice persona
+        <select id="persona"></select>
+      </label>
+    </div>
+  </div>
+
+  <div class="grid live-grid">
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn primary" id="micBtn">🎙 Start listening</button>
+        <span class="small muted">Speaker:</span>
+        <div class="seg" id="spkSeg"><button data-v="rep" class="on">Rep <span class="kbd">R</span></button><button data-v="cust">Customer <span class="kbd">C</span></button></div>
+        <div class="spacer"></div>
+        <button class="btn" id="coachNowBtn">⚡ Coach me now</button>
+        <button class="btn" id="toAnalysisBtn">Analyze call →</button>
+        <button class="btn" id="clearBtn">Clear</button>
+      </div>
+      <div class="transcript" id="transcript" aria-live="polite"></div>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="typeLine" placeholder="Type what was said and press Enter (Tab switches speaker)…" style="flex:1">
+        <button class="btn" id="addLineBtn">Add</button>
+      </div>
+      <p class="tiny muted" style="margin:8px 0 0" id="micHint">Put the call on speaker near your laptop. Mic transcription works in Chrome / Edge. Press <span class="kbd">R</span> / <span class="kbd">C</span> (when not typing) to switch who's talking.</p>
+    </div>
+
+    <div class="grid" style="align-content:start">
+      <div class="cue" id="cue">
+        <div class="lbl" id="cueStage">Ready</div>
+        <div class="now" id="cueNow">Open warm, then earn the right to ask questions.</div>
+        <div class="say" id="cueSay">“Hi ___, this is ___ with BoxStar Movers — how's your day going?”</div>
+        <div class="why" id="cueWhy">Warmth is judged before competence (Cuddy, Fiske & Glick).</div>
+      </div>
+      <div class="meters">
+        <div class="meter"><b id="mTalk">–</b><span>Rep talk %</span><div class="bar-track"><div class="bar-fill" id="mTalkBar" style="width:0"></div></div></div>
+        <div class="meter"><b id="mQ">0</b><span>Questions</span></div>
+        <div class="meter"><b id="mName">0</b><span>Name used</span></div>
+        <div class="meter"><b id="mSig">0</b><span>Buying signals</span></div>
+      </div>
+      <div class="card">
+        <h3>Script tracker</h3>
+        <ul class="steps" id="steps"></ul>
+      </div>
+      <div class="card">
+        <h3>Coach feed</h3>
+        <div class="alerts" id="alerts"><div class="alert tip"><b>Tip</b>Every call that doesn't book must end with a specific day + time for the next contact.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ANALYZE ================= -->
+<section class="tab" id="tab-analyze">
+  <h1>Call Analysis</h1>
+  <p class="sub">Paste a call transcript (use <b>Rep:</b> / <b>Customer:</b> labels) or your call notes. You'll get a scorecard, missed moments and better lines to use.</p>
+  <div class="grid g2">
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <label class="f">Rep<select id="aRep"></select></label>
+        <label class="f">Call type
+          <select id="aType"><option value="new">New lead / estimate</option><option value="confirm">Week-ahead confirmation</option><option value="followup">Follow-up</option></select>
+        </label>
+        <label class="f">Customer<input type="text" id="aCust" size="10" placeholder="name"></label>
+        <div class="spacer"></div>
+        <select id="sampleSel" class="small"><option value="">Load a sample…</option></select>
+      </div>
+      <textarea id="aText" rows="16" placeholder="Rep: Hi, this is David with BoxStar Movers…&#10;Customer: Hi, I'm getting a few quotes…"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="analyzeBtn">Analyze call</button>
+        <span class="tiny muted" id="aNote"></span>
+        <div class="spacer"></div>
+        <button class="btn" id="copyReportBtn" disabled>Copy report</button>
+      </div>
+    </div>
+    <div class="card" id="aResult">
+      <div class="muted" style="text-align:center;padding:60px 10px">Your scorecard will show up here.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TEAM ================= -->
+<section class="tab" id="tab-team">
+  <h1>Team Insights</h1>
+  <p class="sub">From the Weekly Sales Report (Nov 22–29, 2026) and the Daily Call Report (Nov 29). Coaching priorities for each rep are based on their numbers.</p>
+  <div class="grid g4" id="teamKpis" style="margin-bottom:16px"></div>
+  <div class="grid g2" style="margin-bottom:16px">
+    <div class="card"><h2>Close rate (jobs ÷ leads minus bad leads)</h2><div id="chartClose"></div><p class="tiny muted" style="margin:8px 0 0">Includes jobs from maturing leads. Team: 36 ÷ 105 = 34%. The 12-week average is 42 ÷ 106 = 40%.</p></div>
+    <div class="card"><h2>Connect rate (connected ÷ total calls)</h2><div id="chartConnect"></div><p class="tiny muted" style="margin:8px 0 0">Low connect rates point to call timing, caller ID or lead quality, not to how good the rep is on the phone.</p></div>
+  </div>
+  <div class="card" style="margin-bottom:16px;overflow:auto">
+    <h2>Rep scoreboard</h2>
+    <table id="repTable"></table>
+  </div>
+  <h2>Coaching plan for each rep</h2>
+  <div class="grid g3" id="repCards" style="margin-bottom:22px"></div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h2>Nov 29 call log review</h2>
+      <div class="row" style="margin-bottom:10px;gap:6px" id="logKpis"></div>
+      <div id="logList"></div>
+    </div>
+    <div class="card" style="align-self:start">
+      <h2>Team patterns to fix this week</h2>
+      <div id="patterns"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PLAYBOOK ================= -->
+<section class="tab" id="tab-playbook">
+  <h1>Sales Psychology Playbook</h1>
+  <p class="sub">What Harvard negotiation research, behavioral science and call-analytics studies say, turned into lines BoxStar reps can say. The live coach and the analyzer use these.</p>
+  <div class="grid g3" id="pbCards" style="margin-bottom:20px"></div>
+  <div class="card">
+    <h2>Objection handbook</h2>
+    <table id="objTable"></table>
+  </div>
+</section>
+</main>
+<footer>BoxStar Moving · AI Sales Coach · Internal Use Only · Speech is transcribed in your browser. Text goes to the AI only when coaching or analysis runs.</footer>
+
+<script>
+'use strict';
+/* ====================== DATA ====================== */
+const TEAM = [
+  {name:'Diana Jones',  s:'Diana', leads:30,bad:4,net:26,jw:11,jm:1,jobs:12, em:92,emD:16, tx:128,txD:37, ca:119,caD:32, inb:0, q:29, out:339, con:25},
+  {name:'David Aguirre',s:'David', leads:27,bad:2,net:25,jw:6, jm:2,jobs:8,  em:71,emD:-29,tx:80, txD:-49,ca:81, caD:-63,inb:18,q:21, out:214, con:8},
+  {name:'Zee Jackson',  s:'Zee',   leads:19,bad:3,net:16,jw:2, jm:1,jobs:3,  em:64,emD:-25,tx:69, txD:-28,ca:39, caD:-29,inb:0, q:14, out:172, con:5},
+  {name:'Anna Davis',   s:'Anna',  leads:17,bad:3,net:14,jw:3, jm:2,jobs:5,  em:42,emD:-25,tx:71, txD:-26,ca:58, caD:-35,inb:4, q:12, out:167, con:14},
+  {name:'Al Smith',     s:'Al',    leads:16,bad:2,net:14,jw:5, jm:0,jobs:5,  em:53,emD:-22,tx:51, txD:-26,ca:51, caD:-9, inb:0, q:14, out:155, con:19},
+  {name:'Rose Amacna',  s:'Rose',  leads:10,bad:0,net:10,jw:2, jm:1,jobs:3,  em:72,emD:-13,tx:69, txD:-29,ca:44, caD:-11,inb:0, q:9,  out:185, con:1},
+];
+TEAM.forEach(r=>{r.close=r.jobs/r.net; r.connect=r.con/r.ca; r.qRate=r.q/r.net; r.touch=r.out/r.jobs;});
+
+const REP_PLAN = {
+  Diana:{tag:'Model rep', focus:['Record 3 of her calls this week and turn them into team training clips.','Her edge is volume plus follow-through: she was above her average on calls, texts and emails, and sent 29 quotes on 26 leads.','Next level: pitch packing and the move-out clean on her confirmation calls to raise revenue per job.'], drill:'Teach-back: Diana runs a 10-minute huddle on how she handles “I’m calling other companies.”'},
+  David:{tag:'Connect-rate fix', focus:['81 calls, only 8 connected (10%), and that count includes 18 inbound calls. Check how connects are logged, then send a text first: “Hi ___, it’s David from BoxStar with your moving quote. Is now a good time for a 2-min call?”','Activity was well under his average (calls −63, texts −49). Block two 90-minute call sessions every day.','His “David calls tomorrow, same time” follow-up (3:24 PM) is the team’s best follow-up. Make it the standard.'], drill:'Speed-to-lead: call every new web lead within 5 minutes for one week and track connects.'},
+  Zee:{tag:'Conversion + volume', focus:['Lowest close rate (19%) and fewest calls (39). Work on activity first, then skill.','57 touches per job (team best is ~28). Spend more of the call on discovery: 3 SPIN questions before giving a price.','Never end a call with “get back to us.” End with a booked callback time.'], drill:'Role-play the “price shopper” persona 3× in Practice mode. Target a coach score of 75+.'},
+  Anna:{tag:'Discovery depth', focus:['Close rate is solid (36%) on few leads, and 2 jobs came from maturing leads, which shows her nurturing works.','Calls were −35 under her average. With 14 connects she has room to add calls.','Anchor value before price: crew, free materials, refundable deposit, then the number.'], drill:'Ask more on every call: at least 6 questions, and talk 45% of the time or less. Check her numbers in Live Coach.'},
+  Al:{tag:'Follow-up cadence', focus:['Best connect rate on the team (37%), so his phone skills are strong.','He got 0 jobs from maturing leads. Leads go cold after the first call, so build a day 1 / day 3 / day 7 text and call cadence.','Activity was below his average on every channel (texts −26, emails −22). His strong connect rate means each extra call is worth more for him than for anyone else.'], drill:'Re-call 10 open quotes from the last 30 days, each with a specific reason (rate hold, date availability).'},
+  Rose:{tag:'Reach problem', focus:['1 connect from 44 calls (2%). Check caller ID / spam labeling, the times she calls, and lead quality.','She’s doing a lot of email and text (72/69). Use them to set call appointments instead of cold-calling.','She closed 30% of 10 leads, so she sells well once she reaches people. She needs more conversations.'], drill:'Pair with Al for a day. Call from his time windows and compare connect rates.'},
+};
+
+const CALL_LOG = [
+  {t:'10:36 AM', note:'Estimate given. She is calling other companies. Mentioned same-day booking and the fully refundable discount.', out:'Follow-up made', st:'open',
+    good:['Used urgency (same-day) and risk reversal (refundable)'], fix:['No specific callback time logged','Didn’t uncover what she’s comparing on (price, date, trust)'],
+    line:'“Totally fair to compare. What’s most important to you in picking a mover? Would it be a bad idea to hold your date with the refundable deposit while you look around?”'},
+  {t:'12:12 PM', note:'Booked on the call with David.', out:'BOOKED', st:'booked',
+    good:['Closed on first contact'], fix:['Log what closed it so the team can copy it','Schedule the week-ahead confirmation call (packing + clean upsell)'], line:'“You’re all set! I’ll email your confirmation right now, and I’ll call you the week before to go over packing.”'},
+  {t:'12:58 PM', note:'Presented estimate. Calling a few other companies. Mentioned the fully refundable deposit and same-day booking.', out:'Will get back to us', st:'open',
+    good:['Presented both offers'], fix:['Customer owns the next step (“will get back to us”)','No interest uncovered behind “shopping around”'],
+    line:'“When you compare quotes, check whether they charge for wrapping materials. Ours are free. When are you planning to decide? I’ll call you then so you don’t lose the same-day rate.”'},
+  {t:'2:20 PM', note:'Estimate for an out-of-state move to Minneapolis. Not in SmartMoving; spoke with David about this. Penalties for this start next week.', out:'Will call us back', st:'open',
+    good:['Escalated a non-standard move'], fix:['Lead not entered in SmartMoving (penalties start next week)','A high-value long-distance lead was left waiting for the customer to call back'],
+    line:'“Long-distance moves fill up fast. Let me put you in our system now and book a 10-minute video survey for a firm price. Does tomorrow at 11 or 3 work better?”'},
+  {t:'2:32 PM', note:'Presented quote and offered an additional 5% for booking today. Mentioned the fully refundable deposit if still shopping around.', out:'No outcome noted', st:'none',
+    good:['Created urgency'], fix:['Gave a discount without getting a commitment in return (Harvard: trade, don’t give)','No outcome logged, so this lead is invisible'],
+    line:'“If I can get you that extra 5%, are you ready to lock in the date today with the refundable deposit?”'},
+  {t:'2:58 PM', note:'Price shopping; does not want to go over the 3-hour mark. Wanted a quote for 2 movers. Wanted to move forward after talking with her dad (paying); said she’d call back before COB.', out:'BOOKED at 4:44 PM', st:'booked',
+    good:['Found the real interest (“no more than 3 hours”), not just price','Brought in the payer (dad)'], fix:['Could have offered a 3-way call with dad to close on the first call'],
+    line:'“Would it help if I hop on a quick call with you and your dad so he can hear exactly what’s included?”'},
+  {t:'3:24 PM', note:'Presented quote and same-day booking discount. She will talk with her husband. David asked that if we don’t hear from her today, he will call tomorrow at the same time.', out:'David calls tomorrow, same time', st:'open',
+    good:['Specific, rep-owned follow-up time, the team’s best practice'], fix:['Didn’t ask what her husband will want to know'],
+    line:'“What do you think he’ll ask about first, price or timing? I’ll text you a one-page summary you can show him.”'},
+  {t:'4:03 PM', note:'Asked about moving next door. Gave an estimate for 2 hours. Did not include the urgency discount or ask for her name.', out:'No outcome noted', st:'none',
+    good:['Quick estimate'], fix:['Didn’t ask her name (liking and personalization)','Didn’t offer the urgency discount','No next step; small local moves should be booked on the call'],
+    line:'“Can I get your first name? … Great, ___, a 2-hour move next door is easy for us. If you book today I can take off the same-day discount. Do you want me to grab that date for you?”'},
+  {t:'4:06 PM', note:'From HomeBinder, only looking for price since nothing confirmed on their end. Presented quote, gave same-day booking discount and told her about the $100 deposit. Still going through property negotiations.', out:'Will get back to us tomorrow', st:'open',
+    good:['Mentioned the deposit and discount'], fix:['Follow-up not tied to their timeline (property negotiations)'],
+    line:'“Since the deposit is fully refundable, it’s just a way to hold your rate while the property comes through. When do you expect to hear? I’ll call you that afternoon.”'},
+];
+
+const PLAYBOOK = [
+  {t:'Interests, not positions', src:'Harvard Negotiation Project, Fisher & Ury, “Getting to Yes”', body:'“Too expensive” is a position. The interest behind it might be “no surprise bill,” “dad is paying,” or “done in 3 hours.” Find the interest, then build options around it, like 2 movers instead of 3 or a kitchen-only pack.', ex:'“Help me understand. Is it the total, or not knowing what the final bill will be?”'},
+  {t:'Trade, never give', src:'Harvard Program on Negotiation, principled concessions', body:'A discount with nothing in return trains customers to keep shopping. Attach every concession to a commitment.', ex:'“If I can hold the extra 5%, are you ready to lock the date today with the refundable deposit?”'},
+  {t:'Anchor value first', src:'Harvard PON, anchoring; Tversky & Kahneman', body:'The first number sets the frame. List what’s included (crew, free wrapping materials, refundable deposit) before the price, and give the full price before any discount.', ex:'“That includes a 3-person crew, all wrapping materials free, and a fully refundable deposit. It comes to ___, and if you book today it’s ___.”'},
+  {t:'Speed to lead', src:'HBR, “The Short Life of Online Sales Leads” (Oldroyd et al., 2011)', body:'Firms that contacted leads within an hour were about 7× more likely to qualify them than firms that waited longer. Movers’ web leads are shopping 3–5 companies at once, so the first good call usually wins.', ex:'Text in 2 minutes, call within 5: “Hi ___, it’s ___ from BoxStar with your moving quote. Got 2 minutes?”'},
+  {t:'Give a reason (“because”)', src:'Ellen Langer, Harvard, the “because” copier study', body:'People say yes far more often when you give a reason, even a simple one. That’s why the confirmation script says “The reason I ask is because…”.', ex:'“The reason I ask is because if there’s a deposit riding on it, our move-out clean is guaranteed to inspection standard.”'},
+  {t:'Warmth before competence', src:'Cuddy, Fiske & Glick (Harvard / Princeton), warmth-competence model', body:'Customers decide whether you’re on their side before they judge your expertise. Use their name, be warm, then sound like the expert.', ex:'“How’s the packing going, honestly? Most people are stressed by now. Let’s make this easy.”'},
+  {t:'Loss aversion and peak-end', src:'Kahneman & Tversky, prospect theory; Kahneman, peak-end rule', body:'Losses feel about twice as strong as gains. Frame offers around what they’d lose (the deposit, a weekend, broken dishes). End every call on a clear, upbeat recap, because the ending is what people remember.', ex:'“The kitchen is where most damage happens. Let’s make sure you don’t lose a weekend and a box of glasses.”'},
+  {t:'Tactical empathy', src:'Chris Voss (ex-FBI), “Never Split the Difference”', body:'Labels (“It sounds like…”), mirrors (repeat their last 1–3 words) and calibrated “How/What” questions lower defenses. No-oriented questions feel safe to answer.', ex:'“It sounds like you’ve been burned by a mover before… Would it be a bad idea to walk you through exactly how we price it?”'},
+  {t:'SPIN discovery', src:'Neil Rackham, “SPIN Selling” (35,000 sales calls studied)', body:'Situation → Problem → Implication → Need-payoff. Implication questions make the cost of doing nothing feel real.', ex:'“If the packing isn’t done when the crew arrives, what happens to your timeline at the new place?”'},
+  {t:'Teach a reframe', src:'CEB / Gartner, “The Challenger Sale”', body:'Top performers teach customers something they didn’t know, then tie it to your offer.', ex:'“The thing that sneaks up on people is the kitchen: dishes, glassware, small appliances. It takes 3× longer than people expect.”'},
+  {t:'Cialdini’s levers', src:'Robert Cialdini, “Influence”', body:'Reciprocity (free materials), commitment (small yeses: confirm the details), social proof (“a lot of our customers…”), scarcity (same-day discount, dates fill), liking (use their name). Door-in-the-face: offer the full pack first, then the kitchen-only pack.', ex:'“A lot of customers have our crew come the day before. What about just the kitchen and fragiles?”'},
+  {t:'Talk less, ask more, end specific', src:'Call-analytics research (Gong Labs, millions of recorded calls)', body:'Top reps talk about 40–45% of the call, spread their questions through the conversation, and leave with a concrete next step. “Will call us back” is not a next step.', ex:'“If I don’t hear from you today, I’ll call you tomorrow at 3:30. Does that work?”'},
+];
+
+const OBJECTIONS = [
+  {k:'price', name:'Too expensive / price shopping', re:/\b(too expensive|expensive|too much|cheaper|lower price|price|budget|cost(s)?|afford|discount)\b/i,
+    tech:'Harvard: interests vs positions + anchoring', say:'“I hear you. Is it the total, or not knowing what the final bill will be? Our wrapping materials are free, so you’re really just paying for crew time. Would 2 movers instead of 3 fit better?”'},
+  {k:'shop', name:'Calling other companies', re:/\b(other compan(y|ies)|shopping around|few (other )?quotes|compare|comparing|other movers|couple (of )?quotes)\b/i,
+    tech:'Voss: label + objective criteria', say:'“Smart to compare. When you do, ask whether they charge for wrapping materials and if the deposit is refundable. Would it be a bad idea to hold your date with our refundable deposit while you look?”'},
+  {k:'spouse', name:'Need to talk to spouse / payer', re:/\b(husband|wife|partner|boyfriend|girlfriend|my (dad|mom|father|mother|parents)|talk (it over )?with|check with|run it by)\b/i,
+    tech:'Bring in the decision-maker', say:'“Of course. What do you think they’ll ask about first, price or timing? I can hop on a quick 3-way call, or text you a one-page summary to show them.”'},
+  {k:'think', name:'Let me think about it / call you back', re:/\b(think about it|get back to (you|us)|call (you )?back|let me think|not sure yet|sleep on it|i'?ll let you know)\b/i,
+    tech:'Calibrated question + specific next step', say:'“Of course. What part are you thinking through, the price or the timing? If I don’t hear from you today, can I call you tomorrow at this time?”'},
+  {k:'diy', name:'I’ll do it myself', re:/\b(do it myself|pack (it )?myself|we'?ll pack|on our own|friends (will )?help)\b/i,
+    tech:'Commitment & consistency (keep the door open)', say:'“Totally fine. If it starts to feel like too much, just tell me on the call the day before and we’ll see what we can do.”'},
+  {k:'timing', name:'Not sure about the date', re:/\b(not sure (when|of the date)|nothing (is )?confirmed|still negotiating|closing date|waiting on|depends on)\b/i,
+    tech:'Risk reversal + tie follow-up to their milestone', say:'“That’s why the deposit is fully refundable. It just holds your rate. When do you expect to know? I’ll call you that afternoon.”'},
+  {k:'trust', name:'Trust / damage worries', re:/\b(reviews?|insured|insurance|damage(d)?|broke|scam|hidden fees?|bad experience)\b/i,
+    tech:'Accusation audit + social proof', say:'“You might be worried about hidden fees or broken stuff. Most people are. Here’s exactly how we price it and protect your furniture…”'},
+];
+const SIGNALS = /\b(when can you|are you available|how soon|what (time|day)s? (do you|are)|how do i book|deposit|lock (it|that) in|sounds good|let'?s do it|book (it|me)|that works|go ahead|sign me up)\b/i;
+const QWORDS = /^(what|how|when|where|who|why|which|is|are|do|does|did|can|could|would|will|have|has|should)\b/i;
+const NEXTSTEP = /\b(tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tonight|this (afternoon|evening)|at \d{1,2}(:\d\d)?|\d{1,2}(:\d\d)? ?(am|pm)|o'?clock|same time)\b/i;
+
+const SCRIPTS = {
+  confirm: [
+    {s:'1', t:'Open & confirm date, time, addresses', re:/(this is .* (with|from) boxstar|confirm|crew arriving|moving on|is (all of )?that (still )?correct)/i},
+    {s:'1', t:'Ask about access & new items', re:/(stairs|elevator|parking|access|anything (been )?added|new furniture|large items)/i},
+    {s:'2', t:'Check packing progress', re:/(how is the packing|packing coming|how much .* left|getting started|packed)/i},
+    {s:'3', t:'Offer packing (kitchen / day-before)', re:/(pack the kitchen|kitchen|day before|pack what'?s left|fragile)/i},
+    {s:'4', t:'Lock in & state new total hours', re:/(update your estimate|total estimated time|hours, and i'?ll email|updated estimate)/i},
+    {s:'5', t:'Offer move-out clean (+ 30% today)', re:/(rental|security deposit|move-?out (clean|inspection)|cleaning|30 ?%)/i},
+    {s:'7', t:'Recap & close', re:/(to recap|just to recap|we'?ll see you on|touch base|any questions for me)/i},
+  ],
+  new: [
+    {s:'A', t:'Warm open + use their name', re:/(this is .* (with|from) boxstar|thanks for (calling|reaching)|how are you)/i},
+    {s:'B', t:'Discovery: size, date, access, priorities', re:/(bedroom|how many|stairs|elevator|what date|when are you|most important|what matters)/i},
+    {s:'C', t:'Anchor value before price', re:/(free (wrapping|packing)? ?materials|materials (are )?free|crew|refundable)/i},
+    {s:'D', t:'Present price + same-day offer', re:/(estimate|quote|comes to|per hour|same-?day|book today)/i},
+    {s:'E', t:'Ask for the booking', re:/(lock (it|that|in)|hold (the|your) date|go ahead and book|want me to (book|reserve|grab))/i},
+    {s:'F', t:'Specific next step (day + time)', re:NEXTSTEP},
+  ],
+  followup: [
+    {s:'A', t:'Reason for the call (because…)', re:/(because|reason i'?m calling|following up|checking in)/i},
+    {s:'B', t:'Re-uncover the interest / blocker', re:/(what('?s| is) (holding|stopping)|what part|price or (the )?timing|any questions)/i},
+    {s:'C', t:'Offer an option / trade', re:/(if i can|what if|instead|just the kitchen|2 movers|two movers)/i},
+    {s:'D', t:'Ask for the booking', re:/(lock (it|that|in)|hold (the|your) date|book|reserve)/i},
+    {s:'E', t:'Specific next step', re:NEXTSTEP},
+  ],
+};
+
+const PERSONAS = [
+  {n:'Price shopper (2-bed local, calling 4 companies)', p:'You are Maria, moving a 2-bedroom apartment across town next Saturday. You have quotes from 3 other movers and care most about the total price. You fear hidden fees. You warm up if the rep explains what is included and asks what matters to you.'},
+  {n:'Needs to check with husband', p:'You are Jen, moving a 3-bedroom house in 2 weeks. You like BoxStar but your husband handles money; you will say you need to talk with him. You would book if the rep makes it easy to share info with him or offers a refundable hold.'},
+  {n:'Behind on packing (week-ahead call)', p:'You are Tom, a BoxStar customer moving in 6 days from a rented 2-bedroom. You have barely started packing and feel overwhelmed but are worried about cost. You have a $1,800 security deposit and a move-out inspection. You may accept a kitchen-only pack or the move-out clean if framed well.'},
+  {n:'Out-of-state mover (Minneapolis)', p:'You are Priya, moving from a 1-bedroom to Minneapolis in 3 weeks. You worry about long-distance price surprises and damage. You want a firm price and are comparing a national van line.'},
+  {n:'Tiny move next door, in a hurry', p:'You are Ken, moving to an apartment next door in the same complex this Thursday. You just want a quick number. You are impatient but would book on the call if asked and given a reason to do it now.'},
+  {n:'Waiting on a property deal (HomeBinder)', p:'You are Lisa, referred by HomeBinder. Nothing is confirmed; you are negotiating on a house. You only want a price for now and do not want to commit money until the deal closes.'},
+];
+
+const SAMPLES = [
+  {n:'Price shopper: average call', rep:'Al Smith', type:'new', cust:'', text:`Rep: BoxStar Movers, this is Al.
+Customer: Hi, I need a quote for a 2 bedroom, moving across town on the 12th.
+Rep: Sure. Two bedroom, okay. So for that you'd need 3 movers, about 5 hours, our rate is $189 an hour so around $945.
+Customer: Hmm, that's more than I thought. I'm calling a few other companies.
+Rep: Okay, no problem. We do have a same-day booking discount if you book today.
+Customer: I'll think about it and get back to you.
+Rep: Sounds good, thanks for calling.`},
+  {n:'Week-ahead confirmation: strong call', rep:'Diana Jones', type:'confirm', cust:'Tom', text:`Rep: Hi Tom, this is Diana with BoxStar Movers. How are you doing today?
+Customer: Honestly a little stressed.
+Rep: That makes sense, it's a week out. I'm calling for your week-ahead check-in. I have you moving on the 14th with the crew arriving between 8 and 9, from Oak Street to Pine Avenue. Is all of that still correct?
+Customer: Yes.
+Rep: Anything new about access, like stairs, an elevator reservation, or parking for the truck? Anything added since the estimate?
+Customer: We bought a treadmill.
+Rep: Got it, I'll add that. How is the packing coming along? Most of it, about half, or just getting started?
+Customer: Just getting started, to be honest.
+Rep: No worries, that's really common. A lot of customers have our crew come the day before and pack what's left. Wrapping materials are free besides boxes, so you're only covering crew time. For your home that would be about 4 hours. Would you like me to schedule that for the day before?
+Customer: That sounds expensive.
+Rep: I understand. What about just the kitchen and your fragile items? That's the most time-consuming part and where most damage happens.
+Customer: Okay, the kitchen makes sense.
+Rep: Perfect, I'll update your estimate. That brings your total to about 7 hours and I'll email you the updated estimate today. Is the place you're leaving a rental? Do you have a security deposit riding on it?
+Customer: Yeah, $1,800 deposit.
+Rep: The reason I ask is because we now do move-out cleans, and if you book today you get 30% off. Want me to lock that in for the day after?
+Customer: Sure, let's do it.
+Rep: Great. So just to recap: we'll see you on the 14th at 8, kitchen packing on the 13th, move-out clean on the 15th. I'll email the estimate today and we'll touch base the day before. Any questions for me?`},
+  {n:'Nov 29 log entry, 4:03 PM (notes)', rep:'Other', type:'new', cust:'', text:`Asked about moving next door. Gave an estimate for 2 hours. Did not include the urgency discount or ask for her name. No outcome noted.`},
+];
+
+/* ====================== HELPERS ====================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = x => Math.round(x*100)+'%';
+let AI_OK = null;
+
+async function callAI(mode, transcript, context){
+  const code = localStorage.getItem('coachCode') || '';
+  const r = await fetch('/api/coach', {method:'POST', headers:{'Content-Type':'application/json','x-coach-code':code}, body:JSON.stringify({mode, transcript, context})});
+  if (r.status === 401){
+    const c = prompt('Enter the team access code for AI coaching:');
+    if (c){ localStorage.setItem('coachCode', c); return callAI(mode, transcript, context); }
+  }
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP '+r.status));
+  return j.result;
+}
+async function checkAI(){
+  try{ const r = await fetch('/api/coach'); AI_OK = r.ok; }catch{ AI_OK = false; }
+  const el = $('#aiStatus');
+  el.textContent = AI_OK ? '● AI coach online (Claude via Vercel AI Gateway)' : '● Offline coaching (built-in rules). AI not reachable';
+  el.classList.toggle('off', !AI_OK);
+}
+
+/* ====================== TABS ====================== */
+$$('nav button').forEach(b => b.onclick = () => {
+  $$('nav button').forEach(x => x.setAttribute('aria-selected', x===b));
+  $$('section.tab').forEach(s => s.classList.toggle('on', s.id==='tab-'+b.dataset.tab));
+  location.hash = b.dataset.tab;
+});
+if (location.hash){ const b = $(`nav button[data-tab="${location.hash.slice(1)}"]`); if (b) b.click(); }
+
+/* ====================== LIVE ====================== */
+const state = { lines:[], speaker:'rep', mode:'live', listening:false, aiBusy:false, lastAiAt:0, lastAiLen:0, alerts:new Set(), steps:new Set() };
+function fillSelect(sel, items, val){ sel.innerHTML = items.map(i=>`<option value="${esc(i.v)}">${esc(i.n)}</option>`).join(''); if (val) sel.value = val; }
+fillSelect($('#repSel'), TEAM.map(r=>({v:r.name,n:r.name})).concat([{v:'Other',n:'Other'}]));
+fillSelect($('#aRep'), TEAM.map(r=>({v:r.name,n:r.name})).concat([{v:'Other',n:'Other'}]));
+fillSelect($('#persona'), PERSONAS.map((p,i)=>({v:i,n:p.n})));
+fillSelect($('#sampleSel'), [{v:'',n:'Load a sample…'}].concat(SAMPLES.map((s,i)=>({v:i,n:s.n}))));
+
+function setSeg(segId, v){ $$(`#${segId} button`).forEach(b=>b.classList.toggle('on', b.dataset.v===v)); }
+$$('#spkSeg button').forEach(b=>b.onclick=()=>{ state.speaker=b.dataset.v; setSeg('spkSeg', state.speaker); });
+$$('#modeSeg button').forEach(b=>b.onclick=()=>{
+  state.mode=b.dataset.v; setSeg('modeSeg', state.mode);
+  $('#personaWrap').style.display = state.mode==='practice' ? '' : 'none';
+  if (state.mode==='practice'){ state.speaker='rep'; setSeg('spkSeg','rep');
+    pushAlert('tip','Practice mode','You are the rep. Say or type your opening line. The AI customer will answer, and the coach scores each move.'); }
+});
+$('#callType').onchange = renderSteps;
+document.addEventListener('keydown', e=>{
+  if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+  if (!$('#tab-live').classList.contains('on')) return;
+  if (e.key==='r'||e.key==='R'){ state.speaker='rep'; setSeg('spkSeg','rep'); }
+  if (e.key==='c'||e.key==='C'){ state.speaker='cust'; setSeg('spkSeg','cust'); }
+});
+$('#typeLine').addEventListener('keydown', e=>{
+  if (e.key==='Enter'){ e.preventDefault(); addTyped(); }
+  if (e.key==='Tab'){ e.preventDefault(); state.speaker = state.speaker==='rep'?'cust':'rep'; setSeg('spkSeg', state.speaker); }
+});
+$('#addLineBtn').onclick = addTyped;
+function addTyped(){ const v=$('#typeLine').value.trim(); if(!v) return; $('#typeLine').value=''; addLine(state.speaker, v); }
+
+let interimEl = null;
+function renderTranscript(){
+  const box = $('#transcript');
+  box.innerHTML = state.lines.length ? state.lines.map(l=>`<div class="line ${l.who}"><span class="who">${l.who==='rep'?'REP':'CUST'}</span><span class="txt">${esc(l.text)}${l.flag?`<span class="flag">${esc(l.flag)}</span>`:''}</span></div>`).join('')
+    : '<div class="muted small" style="text-align:center;padding:40px 10px">Start listening, or type lines below.<br>In Practice mode, open the call as the rep.</div>';
+  interimEl = document.createElement('div'); interimEl.className='line interim '+state.speaker; interimEl.innerHTML='<span class="who">…</span><span class="txt"></span>'; interimEl.style.display='none';
+  box.appendChild(interimEl);
+  box.scrollTop = box.scrollHeight;
+}
+function transcriptText(lines=state.lines){ return lines.map(l=>(l.who==='rep'?'Rep: ':'Customer: ')+l.text).join('\n'); }
+
+function addLine(who, text){
+  const line = {who, text}; state.lines.push(line);
+  analyzeLine(line);
+  renderTranscript(); updateMeters(); renderSteps();
+  if (state.mode==='practice' && who==='rep') practiceReply();
+  else maybeAI(who==='cust');
+}
+
+/* --- rule engine (instant, works offline) --- */
+function analyzeLine(l){
+  const name = $('#custName').value.trim();
+  if (l.who==='cust'){
+    for (const o of OBJECTIONS){ if (o.re.test(l.text)){ l.flag='⚠ '+o.name; showCue({stage:'Objection: '+o.name, cue:'Don’t defend. Label it, then ask.', say_this:o.say, framework:o.tech, why:'Find the interest behind the objection before answering it.'}); pushAlert('warn','Objection: '+o.name, o.tech); return; } }
+    if (SIGNALS.test(l.text)){ l.flag='💰 buying signal'; showCue({stage:'Buying signal', cue:'Stop selling. Ask for the booking now.', say_this:'“Great. I can hold that date right now with the fully refundable deposit. Should I go ahead and lock it in?”', framework:'Commitment & consistency', why:'When they show intent, close on the next sentence.'}); pushAlert('good','Buying signal','They asked about booking or timing. Close now.'); }
+  } else {
+    if (/\b(um+|uh+|like,|you know|kind of|sort of|basically)\b/i.test(l.text)) once('filler','tip','Filler words','Slow down. Shorter sentences sound more confident.');
+    if (/\b(discount|% ?off|percent off)\b/i.test(l.text) && !/\b(if (you|i)|today|lock|book)\b/i.test(l.text)) once('freeGive','warn','Discount without a trade','Harvard: attach every concession to a commitment. “If I can do that, are you ready to book today?”');
+    if (/\$\s?\d|\bper hour\b|\bcomes to\b/i.test(l.text) && !state.lines.some(x=>x.who==='rep' && /(free|included|refundable|crew)/i.test(x.text))) once('noAnchor','warn','Price before value','Anchor first: crew, free wrapping materials, refundable deposit, then the number.');
+    if (/\b(get back to (us|me)|call us back|give us a call)\b/i.test(l.text)) once('passive','bad','Passive next step','You handed control to the customer. Set the time yourself: “I’ll call you tomorrow at 3:30. Does that work?”');
+    if (/because/i.test(l.text)) once('because','good','Gave a reason ✓','“Because” raises compliance (Langer, Harvard).');
+    if (name && new RegExp('\\b'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(l.text)) once('nameUsed','good','Used their name ✓','Liking and personalization.');
+  }
+}
+function once(key, kind, title, body){ if (state.alerts.has(key)) return; state.alerts.add(key); pushAlert(kind, title, body); }
+function pushAlert(kind, title, body){
+  const box=$('#alerts'); const d=document.createElement('div'); d.className='alert '+kind; d.innerHTML=`<b>${esc(title)}</b>${esc(body)}`; box.prepend(d);
+  while (box.children.length>14) box.lastChild.remove();
+}
+function showCue(c){
+  $('#cueStage').textContent = (c.stage||'Coach') + (c.script_step?` · ${c.script_step}`:'') + (c.customer_state?` · ${c.customer_state}`:'');
+  $('#cueNow').textContent = c.cue || '';
+  $('#cueSay').textContent = c.say_this || '';
+  $('#cueSay').style.display = c.say_this ? '' : 'none';
+  $('#cueWhy').textContent = [c.framework, c.why].filter(Boolean).join(': ');
+}
+function stats(lines){
+  const rep = lines.filter(l=>l.who==='rep'), cust = lines.filter(l=>l.who==='cust');
+  const w = a => a.reduce((n,l)=>n+l.text.split(/\s+/).filter(Boolean).length,0);
+  const rw=w(rep), cw=w(cust);
+  const q = rep.reduce((n,l)=>n + l.text.split(/(?<=[.?!])\s+/).filter(s=>/\?\s*$/.test(s)||QWORDS.test(s.trim())&&/\?/.test(s)).length,0);
+  const name = $('#custName')?.value.trim();
+  const nameUses = name ? rep.reduce((n,l)=>n+(l.text.match(new RegExp('\\b'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi'))||[]).length,0) : 0;
+  const sig = cust.filter(l=>SIGNALS.test(l.text)).length;
+  return {rw, cw, talk: rw+cw ? rw/(rw+cw) : 0, q, nameUses, sig};
+}
+function updateMeters(){
+  const s = stats(state.lines);
+  $('#mTalk').textContent = s.rw+s.cw ? pct(s.talk) : '–';
+  $('#mTalkBar').style.width = (s.talk*100)+'%';
+  $('#mTalkBar').style.background = s.talk>0.6 ? 'var(--bad)' : s.talk>=0.3 ? 'var(--good)' : 'var(--gold-2)';
+  $('#mQ').textContent = s.q; $('#mName').textContent = s.nameUses; $('#mSig').textContent = s.sig;
+  if (s.rw+s.cw>120 && s.talk>0.65) once('talky','warn','You’re talking '+pct(s.talk)+' of the time','Top reps talk about 40–45%. Ask a question and let them talk.');
+}
+function renderSteps(){
+  const list = SCRIPTS[$('#callType').value];
+  const repText = state.lines.filter(l=>l.who==='rep').map(l=>l.text);
+  $('#steps').innerHTML = list.map(st=>{ const done = repText.some(t=>st.re.test(t)); return `<li class="${done?'done':''}"><span class="chk">${done?'✓':''}</span><span><b>${esc(st.s)}</b> · ${esc(st.t)}</span></li>`; }).join('');
+}
+
+/* --- AI live coaching (throttled) --- */
+async function maybeAI(force){
+  if (!AI_OK || state.aiBusy) return;
+  const now = Date.now(); const len = state.lines.length;
+  if (len === state.lastAiLen) return;
+  if (!force && now - state.lastAiAt < 15000) return;
+  await liveAI();
+}
+async function liveAI(){
+  if (!state.lines.length){ showCue({stage:'Ready', cue:'Add a line first, then I can coach you.', say_this:'', why:''}); return; }
+  if (!AI_OK){ offlineCoach(); return; }
+  state.aiBusy = true; state.lastAiAt = Date.now(); state.lastAiLen = state.lines.length;
+  $('#cue').classList.add('pulse');
+  try{
+    const r = await callAI('live', transcriptText(state.lines.slice(-30)), ctx());
+    showCue(r);
+    (r.warnings||[]).forEach(w=>once('ai:'+w,'warn','Coach',w));
+  }catch(e){ pushAlert('bad','AI coach error', e.message); offlineCoach(); }
+  finally{ state.aiBusy=false; $('#cue').classList.remove('pulse'); }
+}
+function offlineCoach(){
+  const list = SCRIPTS[$('#callType').value];
+  const repText = state.lines.filter(l=>l.who==='rep').map(l=>l.text);
+  const next = list.find(st=>!repText.some(t=>st.re.test(t)));
+  const s = stats(state.lines);
+  if (s.talk>0.65) return showCue({stage:'Discovery', cue:'Pause. Ask an open question.', say_this:'“What’s most important to you about how this move goes?”', framework:'SPIN / Gong talk ratio', why:'You’ve been doing most of the talking.'});
+  if (next) return showCue({stage:'Next step in the script', cue:'Next: '+next.t, say_this:'', framework:'Script tracker', why:'Cover every step before you close.'});
+  showCue({stage:'Closing', cue:'Recap and lock the next step.', say_this:'“So just to recap… I’ll email you the updated estimate today and call you the day before. Any questions for me?”', framework:'Peak-end rule', why:'People remember how a call ends.'});
+}
+function ctx(){ return {callType: $('#callType').selectedOptions[0].text, rep: $('#repSel').value, customer: $('#custName').value.trim() || 'unknown'}; }
+$('#coachNowBtn').onclick = ()=> liveAI();
+setInterval(()=>{ if (state.listening) maybeAI(false); }, 5000);
+
+/* --- practice (AI customer) --- */
+async function practiceReply(){
+  const persona = PERSONAS[+$('#persona').value].p;
+  if (!AI_OK){ pushAlert('warn','Practice needs AI','Practice mode needs the AI connection. Switch to Live call to use the rule-based coach.'); return; }
+  const typing = {who:'cust', text:'…'}; state.lines.push(typing); renderTranscript();
+  try{
+    const [r] = await Promise.all([callAI('roleplay', transcriptText(state.lines.slice(0,-1)), {persona}), liveAI()]);
+    typing.text = r.reply || '…';
+    if (r.mood){ typing.flag = {cold:'🥶',neutral:'😐',warming:'🙂',ready_to_book:'🤝 ready',lost:'❌ lost'}[r.mood] || ''; }
+    analyzeLine(typing); renderTranscript(); updateMeters();
+    if ('speechSynthesis' in window && state.listening){ const u = new SpeechSynthesisUtterance(typing.text); u.rate=1.05; if (recog) try{recog.stop();}catch{} u.onend=()=>{ if(state.listening&&recog) try{recog.start();}catch{} }; speechSynthesis.speak(u); }
+  }catch(e){ state.lines.pop(); renderTranscript(); pushAlert('bad','Practice error', e.message); }
+}
+
+/* --- speech recognition --- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null;
+if (!SR){ $('#micBtn').disabled = true; $('#micHint').textContent = 'Live mic transcription isn’t supported in this browser (use Chrome or Edge). You can still type lines.'; }
+$('#micBtn').onclick = () => {
+  if (!SR) return;
+  if (state.listening){ state.listening=false; try{recog.stop();}catch{} $('#micBtn').textContent='🎙 Start listening'; $('#micBtn').classList.remove('rec'); $('#micBtn').classList.add('primary'); return; }
+  recog = new SR(); recog.continuous = true; recog.interimResults = true; recog.lang = 'en-US';
+  recog.onresult = e => {
+    let interim = '';
+    for (let i=e.resultIndex;i<e.results.length;i++){
+      const r = e.results[i];
+      if (r.isFinal){ const t=r[0].transcript.trim(); if (t) addLine(state.speaker, t.charAt(0).toUpperCase()+t.slice(1)); }
+      else interim += r[0].transcript;
+    }
+    if (interimEl){ interimEl.style.display = interim ? '' : 'none'; interimEl.className='line interim '+state.speaker; interimEl.querySelector('.txt').textContent = interim; $('#transcript').scrollTop = 1e9; }
+  };
+  recog.onerror = e => { if (e.error==='not-allowed'){ pushAlert('bad','Microphone blocked','Allow mic access in the browser address bar.'); state.listening=false; } };
+  recog.onend = () => { if (state.listening && !speechSynthesis.speaking) try{ recog.start(); }catch{} };
+  try{ recog.start(); state.listening=true; $('#micBtn').textContent='■ Stop listening'; $('#micBtn').classList.add('rec'); $('#micBtn').classList.remove('primary'); }catch(err){ pushAlert('bad','Mic error', String(err)); }
+};
+$('#clearBtn').onclick = () => { state.lines=[]; state.alerts.clear(); state.lastAiLen=0; $('#alerts').innerHTML=''; renderTranscript(); updateMeters(); renderSteps(); showCue({stage:'Ready', cue:'Open warm, then earn the right to ask questions.', say_this:'“Hi ___, this is ___ with BoxStar Movers. How’s your day going?”', why:'Warmth is judged before competence (Cuddy, Fiske & Glick).'}); };
+$('#toAnalysisBtn').onclick = () => {
+  $('#aText').value = transcriptText(); $('#aRep').value = $('#repSel').value; $('#aType').value = $('#callType').value; $('#aCust').value = $('#custName').value;
+  $('nav button[data-tab="analyze"]').click(); runAnalysis();
+};
+
+/* ====================== ANALYSIS ====================== */
+$('#sampleSel').onchange = e => { const s = SAMPLES[e.target.value]; if (!s) return; $('#aText').value=s.text; $('#aRep').value=s.rep; $('#aType').value=s.type; $('#aCust').value=s.cust; };
+$('#analyzeBtn').onclick = runAnalysis;
+let lastReport = '';
+
+function parseTranscript(text){
+  const out = []; const lines = text.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  const repNames = TEAM.map(r=>r.s.toLowerCase());
+  let labeled = false;
+  for (const raw of lines){
+    const m = raw.match(/^([A-Za-z ]{1,20}):\s*(.*)$/);
+    if (m){ labeled = true; const who = m[1].trim().toLowerCase();
+      const isRep = /^(rep|agent|sales|me|boxstar)/.test(who) || repNames.includes(who.split(' ')[0]);
+      out.push({who: isRep?'rep':'cust', text:m[2]}); }
+    else if (out.length && labeled) out[out.length-1].text += ' '+raw;
+    else out.push({who:'rep', text:raw});
+  }
+  return {lines:out, labeled};
+}
+function offlineAnalysis(text, type, cust){
+  const {lines, labeled} = parseTranscript(text);
+  const rep = lines.filter(l=>l.who==='rep').map(l=>l.text).join(' ');
+  const all = lines.map(l=>l.text).join(' ');
+  const s = stats(lines); const nm = cust && new RegExp('\\b'+cust.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(rep);
+  const objs = []; lines.forEach((l,i)=>{ if (l.who!=='cust' && labeled) return; OBJECTIONS.forEach(o=>{ if (o.re.test(l.text) && !objs.some(x=>x.k===o.k)){ const nextRep = lines.slice(i+1).find(x=>x.who==='rep'); const handled = !!nextRep && /(\?|understand|sounds like|makes sense|what part|if i can|instead|just the kitchen|refundable)/i.test(nextRep.text); objs.push({k:o.k, objection:o.name, handled, better:o.say}); } }); });
+  const notes = !labeled;
+  const has = re => re.test(rep);
+  const sc = (v)=>Math.max(1,Math.min(5,Math.round(v)));
+  const warmth = sc(1 + (has(/(how are you|thanks for|this is .* (with|from))/i)?2:0) + (nm?2:0) - (/did not .*name|didn'?t .*name/i.test(all)?2:0));
+  const disc = sc(1 + Math.min(4, s.q));
+  const value = sc(1 + (has(/free|materials/i)?1.5:0) + (has(/refundable/i)?1:0) + (has(/crew|included/i)?1:0) + (has(/same-?day/i)?0.5:0));
+  const objH = objs.length ? sc(1 + 4*objs.filter(o=>o.handled).length/objs.length) : 3;
+  const close = sc(1 + (has(/(lock|book|hold (the|your) date|reserve|want me to)/i)?2:0) + (has(/today|same-?day|30 ?%|discount/i)?1:0) + (/booked/i.test(all)?1:0) - (/did not include the urgency/i.test(all)?1:0));
+  const next = sc(/booked/i.test(all) ? 5 : (NEXTSTEP.test(rep) ? 4 : (/(get back|call (us )?back|think about it|no outcome)/i.test(all) ? 1 : 2)));
+  const script = SCRIPTS[type]; const done = script.filter(st=>st.re.test(rep)).length; const adh = sc(1 + 4*done/script.length);
+  const scores = [
+    {dimension:'Warmth & opening', score:warmth, note: nm ? 'Used the customer’s name.' : 'Use their name early and often.'},
+    {dimension:'Discovery (SPIN)', score:disc, note: s.q+' questions asked. Aim for 6+ (situation, problem, implication).'},
+    {dimension:'Value & anchoring', score:value, note:'Set the value (crew, free materials, refundable deposit) before you give the price.'},
+    {dimension:'Objection handling', score:objH, note: objs.length ? objs.filter(o=>o.handled).length+'/'+objs.length+' objections answered with empathy or a question.' : 'No objections detected.'},
+    {dimension:'Urgency & close', score:close, note:'Ask for the booking directly, and tie the urgency offer to today.'},
+    {dimension:'Next-step commitment', score:next, note: next>=4 ? 'Clear outcome or a specific time.' : 'End with a specific day and time that you own.'},
+    {dimension:'Script adherence', score:adh, note: done+'/'+script.length+' steps covered.'},
+  ];
+  const overall = Math.round(scores.reduce((a,b)=>a+b.score,0)/scores.length*20);
+  const missed = [];
+  if (!nm) missed.push({moment:'Opening', better_line:'“Can I get your first name? … Great, ___, let’s get you taken care of.”', principle:'Liking (Cialdini), warmth first (Cuddy)'});
+  if (s.q<4) missed.push({moment:'Before giving the price', better_line:'“What’s most important to you in how this move goes: price, timing, or care with your things?”', principle:'SPIN discovery; Harvard interests vs positions'});
+  if (!has(/free|refundable|crew|included/i)) missed.push({moment:'Presenting the price', better_line:'“That includes a 3-person crew, all wrapping materials free, and a fully refundable deposit. It comes to ___.”', principle:'Anchoring (Harvard PON)'});
+  objs.filter(o=>!o.handled).forEach(o=>missed.push({moment:'Objection: '+o.objection, better_line:o.better, principle:OBJECTIONS.find(x=>x.k===o.k).tech}));
+  if (next<4) missed.push({moment:'End of call', better_line:'“If I don’t hear from you today, I’ll call you tomorrow at 3:30. Does that work?”', principle:'Specific next step (call-analytics research)'});
+  const strengths = [];
+  if (has(/because/i)) strengths.push('Gave a reason (“because”). Langer’s research shows that raises compliance.');
+  if (has(/same-?day|today|30 ?%/i)) strengths.push('Used urgency or scarcity.');
+  if (has(/refundable/i)) strengths.push('Used risk reversal (refundable deposit).');
+  if (has(/(just|only) the kitchen|kitchen and (your )?fragile/i)) strengths.push('Used door-in-the-face: big offer first, then a smaller one.');
+  if (has(/recap/i)) strengths.push('Closed with a recap (peak-end rule).');
+  if (nm) strengths.push('Used the customer’s name.');
+  if (!strengths.length) strengths.push('Gave the customer a quote. Next, build value around it.');
+  return { overall, summary: notes ? 'Rated from call notes only, so the scores are estimates. Log more detail, or paste a full transcript, for a better read.' : `The rep talked ${pct(s.talk)} of the time and asked ${s.q} question(s). ${objs.length? objs.length+' objection(s) came up.':'No objections came up.'}`,
+    outcome_prediction: next>=4 ? 'Good chance to book. A clear next step is set.' : 'At risk. The customer controls the next step.',
+    scores, strengths, missed: missed.slice(0,5), objections: objs, talk_ratio_note: labeled ? `Rep talk share: ${pct(s.talk)} (target 40–45%).` : 'No speaker labels found, so talk share can’t be measured.',
+    drill: 'Run the matching persona in Practice mode 3 times and try the “better lines” above word for word.',
+    follow_up_message: `Hi${cust?' '+cust:''}, it’s ${($('#aRep').value||'').split(' ')[0]||'your rep'} from BoxStar Movers. I can still hold your date with the fully refundable deposit, and wrapping materials are free. Want me to lock it in? I’ll call tomorrow at 3:30 if that’s easier.`, _offline:true };
+}
+
+async function runAnalysis(){
+  const text = $('#aText').value.trim(); if (!text){ $('#aNote').textContent='Paste a transcript or notes first.'; return; }
+  const type = $('#aType').value, cust = $('#aCust').value.trim();
+  $('#analyzeBtn').disabled = true; $('#aNote').innerHTML = '<span class="spin"></span> Analyzing…';
+  let r;
+  try{
+    if (!AI_OK) throw new Error('offline');
+    r = await callAI('analyze', text, {callType: $('#aType').selectedOptions[0].text, rep: $('#aRep').value, customer: cust || 'unknown'});
+    $('#aNote').textContent = 'AI analysis (Claude).';
+  }catch(e){
+    r = offlineAnalysis(text, type, cust);
+    $('#aNote').textContent = e.message==='offline' ? 'Built-in rule analysis (AI offline).' : 'AI error ('+e.message+'). Showing the built-in rule analysis.';
+  }
+  $('#analyzeBtn').disabled = false;
+  renderAnalysis(r);
+}
+function renderAnalysis(r){
+  const o = Math.max(0, Math.min(100, +r.overall||0));
+  const scores = (r.scores||[]).map(s=>`<div class="dim"><span>${esc(s.dimension)}</span><span><span class="dots">${[1,2,3,4,5].map(i=>`<i class="${i<=s.score?'on':''}"></i>`).join('')}</span><span class="tiny muted">${esc(s.note||'')}</span></span><b>${esc(s.score)}/5</b></div>`).join('');
+  const missed = (r.missed||[]).map(m=>`<div class="miss"><div class="tiny muted"><b>${esc(m.moment)}</b> · ${esc(m.principle||'')}</div><div class="better">${esc(m.better_line)}</div></div>`).join('');
+  const objs = (r.objections||[]).map(x=>`<li><span class="pill ${x.handled?'good':'bad'}">${x.handled?'handled':'missed'}</span> ${esc(x.objection)}${x.handled?'':`<div class="tiny muted">Try: ${esc(x.better)}</div>`}</li>`).join('');
+  $('#aResult').innerHTML = `
+    <div class="row" style="gap:16px;align-items:center;margin-bottom:12px">
+      <div class="score-ring" style="--p:${o}"><div>${o}</div></div>
+      <div style="flex:1;min-width:200px"><h2 style="margin-bottom:4px">Call score</h2><div class="small">${esc(r.summary||'')}</div>
+      <div class="tiny" style="margin-top:6px"><span class="pill ${/book|good|likely/i.test(r.outcome_prediction||'')?'good':'warn'}">${esc(r.outcome_prediction||'')}</span></div></div>
+    </div>
+    <h3>Scorecard</h3>${scores}
+    <h3 style="margin-top:14px">What went well</h3><ul class="clean small">${(r.strengths||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+    <h3 style="margin-top:14px">Missed moments → say this instead</h3>${missed||'<p class="small muted">Nothing major missed.</p>'}
+    ${objs?`<h3 style="margin-top:14px">Objections</h3><ul class="clean small" style="list-style:none;padding:0">${objs}</ul>`:''}
+    <h3 style="margin-top:14px">Talk ratio</h3><p class="small" style="margin:0">${esc(r.talk_ratio_note||'')}</p>
+    <h3 style="margin-top:14px">This week’s drill</h3><p class="small" style="margin:0">${esc(r.drill||'')}</p>
+    <h3 style="margin-top:14px">Follow-up text to send now</h3><div class="miss" style="background:var(--purple-soft);border-color:var(--purple-2)">${esc(r.follow_up_message||'')}</div>`;
+  lastReport = `CALL SCORE: ${o}/100 — ${$('#aRep').value}\n${r.summary||''}\nOutcome: ${r.outcome_prediction||''}\n\nSCORECARD\n${(r.scores||[]).map(s=>`- ${s.dimension}: ${s.score}/5 — ${s.note||''}`).join('\n')}\n\nWENT WELL\n${(r.strengths||[]).map(s=>'- '+s).join('\n')}\n\nSAY THIS INSTEAD\n${(r.missed||[]).map(m=>`- ${m.moment}: ${m.better_line} (${m.principle||''})`).join('\n')}\n\nDRILL: ${r.drill||''}\nFOLLOW-UP TEXT: ${r.follow_up_message||''}`;
+  $('#copyReportBtn').disabled = false;
+}
+$('#copyReportBtn').onclick = async () => { try{ await navigator.clipboard.writeText(lastReport); $('#copyReportBtn').textContent='Copied ✓'; setTimeout(()=>$('#copyReportBtn').textContent='Copy report',1500);}catch{} };
+
+/* ====================== TEAM ====================== */
+function hbars(el, key, fmtHi){
+  const rows = [...TEAM].sort((a,b)=>b[key]-a[key]); const max = Math.max(...rows.map(r=>r[key]));
+  el.innerHTML = rows.map((r,i)=>`<div class="hbar" style="margin:6px 0"><span style="width:56px" class="small">${esc(r.s)}</span><div class="t"><div class="f ${i===0?'hi':i===rows.length-1?'lo':''}" style="width:${r[key]/max*100}%"></div></div><span class="v">${pct(r[key])}</span></div>`).join('');
+}
+function renderTeam(){
+  const T = TEAM.reduce((a,r)=>{a.net+=r.net;a.jobs+=r.jobs;a.ca+=r.ca;a.con+=r.con;a.q+=r.q;a.out+=r.out;return a;},{net:0,jobs:0,ca:0,con:0,q:0,out:0});
+  $('#teamKpis').innerHTML = `
+    <div class="kpi"><b>36 <small style="font-size:14px;color:var(--bad)">vs 42 avg</small></b><span>Jobs booked: −14% on flat lead volume (105 vs 106)</span></div>
+    <div class="kpi"><b>${pct(T.jobs/T.net)}</b><span>Team close rate (40% over the 12-week average)</span></div>
+    <div class="kpi"><b>${pct(T.con/T.ca)}</b><span>Calls connected (72 of 392). 320 went unanswered</span></div>
+    <div class="kpi"><b>−335</b><span>Fewer touches than usual (emails −98, texts −121, calls −116)</span></div>`;
+  hbars($('#chartClose'), 'close'); hbars($('#chartConnect'), 'connect');
+  $('#repTable').innerHTML = `<tr><th>Rep</th><th class="n">Net leads</th><th class="n">Jobs</th><th class="n">Close %</th><th class="n">Calls</th><th class="n">Connect %</th><th class="n">Quotes</th><th class="n">Touches / job</th><th>Calls vs avg</th></tr>` +
+    [...TEAM].sort((a,b)=>b.jobs-a.jobs).map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="n">${r.net}</td><td class="n">${r.jobs}</td><td class="n">${pct(r.close)}</td><td class="n">${r.ca}</td><td class="n">${pct(r.connect)}</td><td class="n">${r.q}</td><td class="n">${Math.round(r.touch)}</td><td><span class="pill ${r.caD>=0?'good':'bad'}">${r.caD>0?'+':''}${r.caD}</span></td></tr>`).join('');
+  $('#repCards').innerHTML = [...TEAM].sort((a,b)=>b.jobs-a.jobs).map(r=>{ const p = REP_PLAN[r.s]; return `<div class="card rep-card"><h2>${esc(r.name)} <span class="badge">${esc(p.tag)}</span></h2>
+    <div class="row tiny" style="margin-bottom:8px"><span class="pill">${r.jobs} jobs</span><span class="pill">${pct(r.close)} close</span><span class="pill ${r.connect<0.12?'bad':''}">${pct(r.connect)} connect</span></div>
+    <ul class="clean small">${p.focus.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+    <div class="miss" style="margin-top:10px"><div class="tiny muted"><b>Drill this week</b></div>${esc(p.drill)}</div></div>`; }).join('');
+  const booked = CALL_LOG.filter(c=>c.st==='booked').length, open = CALL_LOG.filter(c=>c.st==='open').length, none = CALL_LOG.filter(c=>c.st==='none').length;
+  $('#logKpis').innerHTML = `<span class="pill good">${booked} booked</span><span class="pill warn">${open} follow-up / will call</span><span class="pill bad">${none} no outcome</span><span class="pill">${pct(booked/CALL_LOG.length)} booked on the day</span>`;
+  $('#logList').innerHTML = CALL_LOG.map((c,i)=>`<div class="log-item ${c.st}">
+    <div class="row"><b>${esc(c.t)}</b><span class="pill ${c.st==='booked'?'good':c.st==='none'?'bad':'warn'}">${esc(c.out)}</span><div class="spacer"></div><button class="btn small" data-log="${i}">Analyze in detail</button></div>
+    <div class="small" style="margin:6px 0">${esc(c.note)}</div>
+    <div class="tiny">${c.good.map(g=>`<div>✅ ${esc(g)}</div>`).join('')}${c.fix.map(f=>`<div>⚠️ ${esc(f)}</div>`).join('')}</div>
+    <div class="miss" style="margin:8px 0 0"><div class="tiny muted"><b>Better line</b></div><div class="better small">${esc(c.line)}</div></div></div>`).join('');
+  $$('[data-log]').forEach(b=>b.onclick=()=>{ const c = CALL_LOG[+b.dataset.log]; $('#aText').value = c.note+'\nOutcome: '+c.out; $('#aType').value='new'; $('#aCust').value=''; $('nav button[data-tab="analyze"]').click(); runAnalysis(); });
+  const patterns = [
+    ['bad','Passive follow-ups','5 of 9 calls ended in “follow-up” or “will call us back,” and only 1 (David, 3:24 PM) set a specific time. Rule: every call that doesn’t book ends with a day and time the rep owns.'],
+    ['bad','Lost data','2 calls have no outcome logged, and the phone tally says 8 new leads while the log has 9 entries. Leads you can’t see, you can’t follow up. One lead isn’t in SmartMoving at all, and penalties start next week.'],
+    ['warn','Discounts given for free','An extra 5% was offered with nothing asked in return, and the outcome wasn’t logged. Harvard negotiation rule: trade every concession for a commitment.'],
+    ['warn','Basics skipped','The 4:03 PM call: no customer name and no urgency offer. Use a 3-item opening checklist on every call: name, move date, and what matters most to them.'],
+    ['good','What’s working','The urgency offer (same-day discount) plus risk reversal (refundable deposit) came up in 6 of 9 calls. The 2:58 PM booking came from finding the real interest (“no more than 3 hours”) and bringing in the payer.'],
+    ['warn','Activity dropped','The whole team except Diana was below their 12-week average on calls, texts and emails. Lead volume held steady, so the 6 missing jobs most likely came from less effort and fewer follow-ups.'],
+    ['tip','Upsell pipeline','With 36 jobs booked, each week-ahead confirmation call is a chance to sell packing or the move-out clean. Use Live Coach with “Week-ahead confirmation” to track all 7 steps.'],
+  ];
+  $('#patterns').innerHTML = patterns.map(([k,t,b])=>`<div class="alert ${k}" style="margin-bottom:8px"><b>${esc(t)}</b>${esc(b)}</div>`).join('');
+}
+
+/* ====================== PLAYBOOK ====================== */
+function renderPlaybook(){
+  $('#pbCards').innerHTML = PLAYBOOK.map(p=>`<div class="card pb-card"><h2>${esc(p.t)}</h2><div class="src">${esc(p.src)}</div><div class="small">${esc(p.body)}</div><div class="line-ex">${esc(p.ex)}</div></div>`).join('');
+  $('#objTable').innerHTML = '<tr><th>Customer says…</th><th>Principle</th><th>Say this</th></tr>' + OBJECTIONS.map(o=>`<tr><td><b>${esc(o.name)}</b></td><td class="small">${esc(o.tech)}</td><td class="small">${esc(o.say)}</td></tr>`).join('');
+}
+
+/* ====================== INIT ====================== */
+renderTranscript(); renderSteps(); renderTeam(); renderPlaybook(); checkAI();
+</script>
+</body>
+</html>
